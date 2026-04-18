@@ -1,0 +1,3155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>恋爱运势 · 深度测评</title>
+    <style>
+        /* 系统字体栈，无需网络加载 */
+
+        :root {
+            --glass-bg: rgba(255,255,255,0.04);
+            --glass-border: rgba(255,255,255,0.08);
+            --glass-hover: rgba(255,255,255,0.1);
+            --accent: #7c6ef0;
+            --accent2: #a78bfa;
+            --accent3: #38d9c6;
+            --text: rgba(255,255,255,0.92);
+            --text2: rgba(255,255,255,0.6);
+            --text3: rgba(255,255,255,0.35);
+            --radius: 16px;
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, "SF Pro Display", "Helvetica Neue", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+            min-height: 100vh;
+            background: #06060f;
+            overflow-x: hidden;
+            color: var(--text);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* 全局 GPU 加速层 */
+        body > * {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+
+        /* ===== 动态渐变网格背景 ===== */
+        .bg-canvas {
+            position: fixed; inset: 0; z-index: 0; overflow: hidden;
+            will-change: transform, opacity;
+            transform: translateZ(0);
+            backface-visibility: hidden;
+        }
+        .bg-canvas::before {
+            content: "";
+            position: absolute;
+            width: 150vmax; height: 150vmax;
+            top: -25%; left: -25%;
+            background:
+                radial-gradient(ellipse 600px 600px at 20% 30%, rgba(124,110,240,0.25) 0%, transparent 70%),
+                radial-gradient(ellipse 500px 500px at 75% 20%, rgba(56,217,198,0.18) 0%, transparent 70%),
+                radial-gradient(ellipse 400px 400px at 60% 80%, rgba(167,139,250,0.2) 0%, transparent 70%),
+                radial-gradient(ellipse 350px 350px at 10% 75%, rgba(99,102,241,0.15) 0%, transparent 70%);
+            animation: meshRotate 25s cubic-bezier(0.4,0,0.6,1) infinite;
+            will-change: transform;
+            transform: translateZ(0);
+        }
+        .bg-canvas::after {
+            content: "";
+            position: absolute; inset: 0;
+            background:
+                radial-gradient(ellipse 500px 500px at 40% 60%, rgba(236,72,153,0.08) 0%, transparent 70%),
+                radial-gradient(ellipse 600px 600px at 80% 40%, rgba(124,110,240,0.06) 0%, transparent 70%);
+            animation: meshRotate2 35s cubic-bezier(0.4,0,0.6,1) infinite reverse;
+            will-change: transform;
+            transform: translateZ(0);
+            opacity: 0.6;
+        }
+        @keyframes meshRotate {
+            0%   { transform: rotate(0deg) scale(1); }
+            25%  { transform: rotate(90deg) scale(1.03); }
+            50%  { transform: rotate(180deg) scale(1); }
+            75%  { transform: rotate(270deg) scale(1.03); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+        @keyframes meshRotate2 {
+            0%   { transform: rotate(0deg) translate3d(0,0,0); }
+            33%  { transform: rotate(120deg) translate3d(2%, -1%, 0); }
+            66%  { transform: rotate(240deg) translate3d(-1%, 2%, 0); }
+            100% { transform: rotate(360deg) translate3d(0,0,0); }
+        }
+
+        /* 噪点纹理 */
+        .bg-noise {
+            position: fixed; inset: 0; z-index: 0;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            background-size: 256px 256px;
+        }
+
+        /* ===== 主容器 ===== */
+        .wrapper {
+            position: relative; z-index: 1;
+            max-width: 720px; margin: 0 auto;
+            padding: 32px 16px 60px;
+        }
+        .wrapper.fullscreen {
+            max-width: 100%;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 0;
+        }
+        .wrapper.fullscreen > .glass {
+            width: min(720px, 100%);
+            margin: 0 auto;
+        }
+        .glass {
+            background: rgba(12, 12, 30, 0.85);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow:
+                0 24px 80px rgba(0,0,0,0.4),
+                0 0 0 1px rgba(255,255,255,0.03) inset,
+                0 1px 0 rgba(255,255,255,0.06) inset;
+            overflow: hidden;
+        }
+
+        /* ===== 页面 ===== */
+        .page { padding: 48px 36px; display: none; }
+        .page.active { display: block; animation: pageIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        @keyframes pageIn {
+            from { opacity: 0; transform: translateY(16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== 首页 ===== */
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 6px 14px;
+            background: rgba(124,110,240,0.12);
+            border: 1px solid rgba(124,110,240,0.2);
+            border-radius: 100px;
+            font-size: 11px; font-weight: 600;
+            color: var(--accent2);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+        .hero-badge::before {
+            content: ""; width: 6px; height: 6px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.7)} }
+
+        .page-title {
+            text-align: center;
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            line-height: 1.2;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, #fff 0%, rgba(255,255,255,0.7) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .page-desc {
+            text-align: center;
+            color: var(--text3);
+            margin-bottom: 40px;
+            font-size: 14px;
+            line-height: 1.7;
+            max-width: 400px;
+            margin-left: auto; margin-right: auto;
+        }
+        .form-group { margin-bottom: 24px; }
+        .form-label {
+            display: flex; align-items: center; gap: 6px;
+            color: var(--text2);
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 12px;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+        .birth-select-group { display: flex; gap: 10px; }
+        .birth-select {
+            flex: 1; min-width: 0;
+            padding: 14px 12px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            font-size: 14px; font-family: inherit;
+            color: var(--text);
+            cursor: pointer;
+            transition: border-color 0.25s, background 0.25s, box-shadow 0.25s;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        .birth-select option { background: #15122a; color: #fff; }
+        .birth-select:focus {
+            outline: none;
+            border-color: rgba(124,110,240,0.4);
+            background: rgba(124,110,240,0.06);
+            box-shadow: 0 0 0 4px rgba(124,110,240,0.08);
+        }
+        .birth-select:hover:not(:focus) { border-color: rgba(255,255,255,0.15); }
+
+        .gender-options { display: flex; gap: 10px; }
+        .gender-option { flex: 1; }
+        .gender-option input { display: none; }
+        .gender-option label {
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+            padding: 14px 0;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: border-color 0.25s, background 0.25s, color 0.25s, box-shadow 0.25s;
+            font-weight: 500; font-size: 14px;
+            color: var(--text2);
+            position: relative; overflow: hidden;
+        }
+        .gender-option label:hover { border-color: rgba(255,255,255,0.15); color: var(--text); }
+        .gender-option input:checked + label {
+            background: rgba(124,110,240,0.12);
+            color: #fff;
+            border-color: rgba(124,110,240,0.35);
+            box-shadow: 0 0 24px rgba(124,110,240,0.1);
+        }
+        .gender-option input:checked + label::after {
+            content: "✓"; font-size: 11px; opacity: 0.7;
+        }
+
+        .btn {
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            width: 100%; padding: 16px 0;
+            border: none; border-radius: 14px;
+            font-size: 15px; font-weight: 600; font-family: inherit;
+            cursor: pointer;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s, opacity 0.25s, background 0.25s;
+            text-align: center;
+            position: relative; overflow: hidden;
+            backface-visibility: hidden;
+        }
+        .btn::before {
+            content: "";
+            position: absolute; inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.12) 0%, transparent 50%);
+            opacity: 0;
+            transition: opacity 0.25s;
+        }
+        .btn:hover::before { opacity: 1; }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), #6366f1);
+            color: #fff;
+            box-shadow: 0 4px 24px rgba(124,110,240,0.25), 0 0 0 1px rgba(255,255,255,0.05) inset;
+            letter-spacing: 0.3px;
+        }
+        .btn-primary:hover {
+            box-shadow: 0 8px 40px rgba(124,110,240,0.35), 0 0 0 1px rgba(255,255,255,0.08) inset;
+            transform: translateY(-3px) scale(1.02);
+        }
+        .btn-primary:active { transform: translateY(0) scale(0.98); transition-duration: 0.1s; }
+        .btn-primary:disabled { opacity: 0.3; cursor: not-allowed; box-shadow: none; transform: none !important; }
+        .btn-primary:disabled::before { display: none; }
+        .btn-start { margin-top: 8px; }
+
+        /* 测评历史卡片 */
+        .history-card {
+            display: flex; align-items: center; gap: 14px;
+            padding: 16px 18px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 14px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .history-card:hover {
+            background: rgba(124,110,240,0.06);
+            border-color: rgba(124,110,240,0.25);
+            transform: translateX(4px);
+            box-shadow: 0 4px 20px rgba(124,110,240,0.1);
+        }
+        .history-card::after {
+            content: "›";
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 20px;
+            color: var(--text3);
+            transition: color 0.2s, transform 0.2s;
+        }
+        .history-card:hover::after {
+            color: var(--accent2);
+            transform: translateY(-50%) translateX(3px);
+        }
+        .history-emoji {
+            width: 44px; height: 44px; min-width: 44px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px;
+            border-radius: 12px;
+            background: rgba(124,110,240,0.1);
+            border: 1px solid rgba(124,110,240,0.15);
+        }
+        .history-info { flex: 1; min-width: 0; }
+        .history-name {
+            font-size: 14px; font-weight: 700;
+            color: var(--text);
+            margin-bottom: 4px;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .history-name .history-badge {
+            font-size: 10px; font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 6px;
+            letter-spacing: 0.5px;
+        }
+        .history-meta {
+            font-size: 11px;
+            color: var(--text3);
+            display: flex; align-items: center; gap: 8px;
+        }
+        .history-score {
+            font-size: 18px; font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            min-width: 50px; text-align: right;
+        }
+        .history-delete {
+            position: absolute;
+            top: 8px; right: 36px;
+            width: 22px; height: 22px;
+            border-radius: 50%;
+            background: rgba(248,113,113,0.1);
+            border: none;
+            color: #f87171;
+            font-size: 12px;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.2s, background 0.2s;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .history-card:hover .history-delete { opacity: 1; }
+        .history-delete:hover { background: rgba(248,113,113,0.25); }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.04);
+            color: var(--text2);
+            border: 1px solid var(--glass-border);
+        }
+        .btn-secondary:hover { background: rgba(255,255,255,0.08); color: var(--text); border-color: rgba(255,255,255,0.15); }
+
+        /* ===== 答题页 ===== */
+        .question-progress {
+            height: 3px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 2px;
+            margin-bottom: 28px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--accent3));
+            transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+            border-radius: 2px;
+            box-shadow: 0 0 12px rgba(124,110,240,0.4);
+        }
+        .question-num {
+            text-align: center;
+            color: var(--text3);
+            font-weight: 500;
+            font-size: 13px;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+            font-variant-numeric: tabular-nums;
+        }
+        .question-num strong { color: var(--accent2); font-weight: 700; font-size: 15px; }
+        .question-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 28px;
+            line-height: 1.55;
+            color: var(--text);
+            letter-spacing: -0.2px;
+        }
+        .options-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+        .option-item {
+            padding: 16px 20px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 14px;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.25s, color 0.2s, box-shadow 0.3s, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            font-size: 15px;
+            line-height: 1.5;
+            color: var(--text2);
+            position: relative;
+            display: flex; align-items: center;
+        }
+        .option-item::before {
+            content: attr(data-idx);
+            display: flex; align-items: center; justify-content: center;
+            width: 26px; height: 26px; min-width: 26px;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            font-size: 12px; font-weight: 600;
+            color: var(--text3);
+            margin-right: 14px;
+            transition: all 0.3s;
+        }
+        .option-item:hover { border-color: rgba(124,110,240,0.3); background: rgba(124,110,240,0.05); color: var(--text); transform: translateX(4px); }
+        .option-item:hover::before { background: rgba(124,110,240,0.15); color: var(--accent2); border-color: rgba(124,110,240,0.3); }
+        .option-item.selected {
+            background: rgba(124,110,240,0.12);
+            color: #fff;
+            border-color: rgba(124,110,240,0.4);
+            box-shadow: 0 0 30px rgba(124,110,240,0.12), 0 0 0 1px rgba(124,110,240,0.15) inset;
+            transform: translateX(6px) scale(1.01);
+        }
+        .option-item.selected::before {
+            background: var(--accent);
+            color: #fff;
+            border-color: transparent;
+            content: "✓";
+            font-size: 13px;
+        }
+
+        .question-btn-group { display: flex; gap: 10px; }
+        .question-btn-group .btn { flex: 1; }
+
+        /* ===== 匹配专用高级加载页 ===== */
+        .match-loading-modal {
+            position: fixed; inset: 0;
+            background: radial-gradient(ellipse at 50% 50%, rgba(124,110,240,0.08) 0%, rgba(6,6,15,0.97) 70%);
+            display: flex; align-items: center; justify-content: center;
+            flex-direction: column;
+            z-index: 1000;
+            backdrop-filter: blur(40px) saturate(0.3);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s cubic-bezier(0.22,1,0.36,1), visibility 0.5s;
+        }
+        .match-loading-modal.active { opacity: 1; visibility: visible; }
+
+        /* 双环旋转 */
+        .ml-rings {
+            position: relative;
+            width: 140px; height: 140px;
+            margin-bottom: 40px;
+        }
+        .ml-ring {
+            position: absolute; inset: 0;
+            border-radius: 50%;
+            border: 2px solid transparent;
+        }
+        .ml-ring-outer {
+            border-top-color: var(--accent);
+            border-right-color: rgba(124,110,240,0.3);
+            animation: mlRingCW 2.4s cubic-bezier(0.4,0,0.2,1) infinite;
+            box-shadow: 0 0 30px rgba(124,110,240,0.15), inset 0 0 30px rgba(124,110,240,0.05);
+        }
+        .ml-ring-inner {
+            inset: 18px;
+            border-bottom-color: var(--accent3);
+            border-left-color: rgba(56,217,198,0.3);
+            animation: mlRingCCW 1.8s cubic-bezier(0.4,0,0.2,1) infinite;
+            box-shadow: 0 0 20px rgba(56,217,198,0.15), inset 0 0 20px rgba(56,217,198,0.05);
+        }
+        @keyframes mlRingCW  { from { transform: rotate(0deg); }   to { transform: rotate(360deg); } }
+        @keyframes mlRingCCW { from { transform: rotate(0deg); }   to { transform: rotate(-360deg); } }
+
+        /* 中心脉冲 */
+        .ml-core {
+            position: absolute;
+            inset: 36px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 32px;
+            background: radial-gradient(circle, rgba(124,110,240,0.2) 0%, rgba(124,110,240,0.03) 70%);
+            animation: mlPulse 2s cubic-bezier(0.4,0,0.6,1) infinite;
+        }
+        @keyframes mlPulse {
+            0%,100% { box-shadow: 0 0 40px rgba(124,110,240,0.2), 0 0 80px rgba(124,110,240,0.05); transform: scale(1); }
+            50%     { box-shadow: 0 0 60px rgba(124,110,240,0.35), 0 0 120px rgba(124,110,240,0.12); transform: scale(1.06); }
+        }
+
+        /* 粒子效果 */
+        .ml-particles {
+            position: absolute; inset: 0;
+            pointer-events: none;
+        }
+        .ml-dot {
+            position: absolute;
+            width: 3px; height: 3px;
+            border-radius: 50%;
+            background: var(--accent);
+            opacity: 0;
+        }
+        .match-loading-modal.active .ml-dot { animation: mlDotFloat 3s ease-in-out infinite; }
+        .ml-dot:nth-child(1)  { top:10%;left:20%;animation-delay:0s;   background:var(--accent); }
+        .ml-dot:nth-child(2)  { top:5%; left:60%;animation-delay:0.4s; background:var(--accent3); }
+        .ml-dot:nth-child(3)  { top:15%;left:80%;animation-delay:0.8s; background:var(--accent2); }
+        .ml-dot:nth-child(4)  { top:50%;left:5%; animation-delay:1.2s; background:var(--accent); }
+        .ml-dot:nth-child(5)  { top:70%;left:15%;animation-delay:0.2s; background:var(--accent3); }
+        .ml-dot:nth-child(6)  { top:85%;left:50%;animation-delay:0.6s; background:var(--accent2); }
+        .ml-dot:nth-child(7)  { top:75%;left:85%;animation-delay:1s;   background:var(--accent); }
+        .ml-dot:nth-child(8)  { top:40%;left:90%;animation-delay:1.4s; background:var(--accent3); }
+        .ml-dot:nth-child(9)  { top:30%;left:10%;animation-delay:0.3s; background:var(--accent2); }
+        .ml-dot:nth-child(10) { top:90%;left:30%;animation-delay:0.7s; background:var(--accent); }
+        .ml-dot:nth-child(11) { top:20%;left:45%;animation-delay:1.1s; background:var(--accent3); }
+        .ml-dot:nth-child(12) { top:60%;left:75%;animation-delay:1.5s; background:var(--accent2); }
+        @keyframes mlDotFloat {
+            0%   { opacity: 0; transform: translateY(0) scale(1); }
+            20%  { opacity: 0.8; }
+            50%  { opacity: 1; transform: translateY(-30px) scale(1.5); }
+            80%  { opacity: 0.6; }
+            100% { opacity: 0; transform: translateY(-60px) scale(0.5); }
+        }
+
+        .ml-title {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #fff 0%, var(--accent2) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+        .ml-subtitle {
+            font-size: 13px;
+            color: var(--text3);
+            letter-spacing: 0.5px;
+            margin-bottom: 32px;
+            text-align: center;
+            min-height: 20px;
+            transition: opacity 0.3s;
+        }
+
+        /* 步骤指示器 */
+        .ml-steps {
+            display: flex; gap: 8px;
+            align-items: center;
+        }
+        .ml-step {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1);
+        }
+        .ml-step.active {
+            background: var(--accent);
+            box-shadow: 0 0 12px rgba(124,110,240,0.5);
+            transform: scale(1.3);
+        }
+        .ml-step.done {
+            background: var(--accent3);
+            box-shadow: 0 0 8px rgba(56,217,198,0.4);
+        }
+        .ml-step-line {
+            width: 24px; height: 1px;
+            background: rgba(255,255,255,0.08);
+            transition: background 0.4s;
+        }
+        .ml-step-line.active { background: linear-gradient(90deg, var(--accent3), var(--accent)); }
+
+        /* ===== 加载弹窗 ===== */
+        .loading-modal {
+            position: fixed; inset: 0;
+            background: rgba(6,6,15,0.8);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 999;
+            backdrop-filter: blur(20px) saturate(0.5);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s, visibility 0.4s;
+        }
+        .loading-modal.active { opacity: 1; visibility: visible; }
+        .loading-box {
+            background: var(--glass-bg);
+            backdrop-filter: blur(40px) saturate(1.5);
+            -webkit-backdrop-filter: blur(40px) saturate(1.5);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 48px 40px;
+            max-width: 380px; width: 85%;
+            text-align: center;
+            box-shadow: 0 32px 80px rgba(0,0,0,0.5), 0 0 80px rgba(124,110,240,0.05);
+        }
+        .loading-orbs {
+            width: 60px; height: 60px;
+            margin: 0 auto 28px;
+            position: relative;
+        }
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            will-change: transform, opacity;
+        }
+        .orb-1 {
+            width: 18px; height: 18px;
+            background: var(--accent);
+            top: 0; left: 50%; margin-left: -9px;
+            animation: orbFloat1 1.6s cubic-bezier(0.4,0,0.2,1) infinite;
+            box-shadow: 0 0 20px rgba(124,110,240,0.5);
+        }
+        .orb-2 {
+            width: 14px; height: 14px;
+            background: var(--accent3);
+            bottom: 4px; left: 2px;
+            animation: orbFloat2 1.6s cubic-bezier(0.4,0,0.2,1) infinite 0.2s;
+            box-shadow: 0 0 16px rgba(56,217,198,0.5);
+        }
+        .orb-3 {
+            width: 14px; height: 14px;
+            background: var(--accent2);
+            bottom: 4px; right: 2px;
+            animation: orbFloat3 1.6s cubic-bezier(0.4,0,0.2,1) infinite 0.4s;
+            box-shadow: 0 0 16px rgba(167,139,250,0.5);
+        }
+        @keyframes orbFloat1 {
+            0%,100% { transform: translateY(0) scale(1); opacity: 1; }
+            50% { transform: translateY(28px) scale(0.6); opacity: 0.4; }
+        }
+        @keyframes orbFloat2 {
+            0%,100% { transform: translateY(0) scale(1); opacity: 0.8; }
+            50% { transform: translateY(-20px) translateX(16px) scale(1.3); opacity: 1; }
+        }
+        @keyframes orbFloat3 {
+            0%,100% { transform: translateY(0) scale(1); opacity: 0.8; }
+            50% { transform: translateY(-20px) translateX(-16px) scale(1.3); opacity: 1; }
+        }
+
+        .loading-title {
+            font-size: 18px;
+            color: var(--text);
+            margin-bottom: 28px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+        .loading-progress {
+            height: 2px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 1px;
+            margin-bottom: 16px;
+            overflow: hidden;
+        }
+        .loading-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--accent3), var(--accent2));
+            background-size: 200% 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 1px;
+            box-shadow: 0 0 12px rgba(124,110,240,0.5);
+            animation: loadingShimmer 1.5s ease infinite;
+        }
+        @keyframes loadingShimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        .loading-text { color: var(--text3); font-size: 12px; letter-spacing: 0.3px; }
+
+        /* ===== 结果页 ===== */
+        .report-meta {
+            display: flex; align-items: center; justify-content: center; gap: 12px;
+            color: var(--text3);
+            font-size: 11px;
+            margin-bottom: 28px;
+            letter-spacing: 0.5px;
+            font-variant-numeric: tabular-nums;
+        }
+        .report-meta .sep { width: 3px; height: 3px; background: var(--text3); border-radius: 50%; }
+
+        .result-hero {
+            background: #0a0a1a;
+            color: #fff;
+            padding: 44px 28px;
+            text-align: center;
+            border-radius: 20px;
+            margin-bottom: 32px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(124,110,240,0.15);
+            box-shadow: 0 16px 48px rgba(124,110,240,0.12);
+        }
+        /* ===== 流光效果 ===== */
+        .result-hero::before,
+        .result-hero::after {
+            content: "";
+            position: absolute;
+            width: 300%;
+            height: 300%;
+            top: -100%;
+            left: -100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .result-hero::before {
+            background:
+                conic-gradient(from 0deg at 50% 50%,
+                    transparent 0deg,
+                    rgba(124,110,240,0.25) 40deg,
+                    rgba(56,217,198,0.2) 80deg,
+                    transparent 120deg,
+                    rgba(167,139,250,0.2) 200deg,
+                    rgba(99,102,241,0.15) 260deg,
+                    transparent 300deg,
+                    rgba(236,72,153,0.12) 340deg,
+                    transparent 360deg);
+            animation: silkSpin 6s linear infinite;
+            filter: blur(60px);
+        }
+        .result-hero::after {
+            background:
+                conic-gradient(from 180deg at 50% 50%,
+                    transparent 0deg,
+                    rgba(236,72,153,0.18) 60deg,
+                    rgba(124,110,240,0.2) 120deg,
+                    transparent 180deg,
+                    rgba(56,217,198,0.15) 240deg,
+                    rgba(167,139,250,0.2) 300deg,
+                    transparent 360deg);
+            animation: silkSpin 9s linear infinite reverse;
+            filter: blur(80px);
+        }
+        @keyframes silkSpin {
+            from { transform: rotate(0deg); }
+            to   { transform: rotate(360deg); }
+        }
+        .result-hero > * { position: relative; z-index: 1; }
+
+        /* ===== 类型形象 ===== */
+        .type-avatar {
+            width: 100px; height: 100px;
+            margin: 0 auto 20px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 52px;
+            border-radius: 50%;
+            background: rgba(124,110,240,0.1);
+            border: 2px solid rgba(124,110,240,0.25);
+            box-shadow: 0 0 40px rgba(124,110,240,0.15), 0 0 80px rgba(124,110,240,0.08);
+            position: relative;
+            animation: avatarPulse 2.5s cubic-bezier(0.4,0,0.6,1) infinite;
+        }
+        .type-avatar::before {
+            content: "";
+            position: absolute; inset: -6px;
+            border-radius: 50%;
+            border: 1px solid rgba(124,110,240,0.15);
+            animation: avatarRing 3s linear infinite;
+        }
+        .type-avatar::after {
+            content: "";
+            position: absolute; inset: -14px;
+            border-radius: 50%;
+            border: 1px dashed rgba(124,110,240,0.1);
+            animation: avatarRing 6s linear infinite reverse;
+        }
+        @keyframes avatarPulse {
+            0%,100% { box-shadow: 0 0 40px rgba(124,110,240,0.15), 0 0 80px rgba(124,110,240,0.08); transform: scale(1); }
+            50%     { box-shadow: 0 0 60px rgba(124,110,240,0.28), 0 0 120px rgba(124,110,240,0.14); transform: scale(1.04); }
+        }
+        @keyframes avatarRing {
+            from { transform: rotate(0deg); }
+            to   { transform: rotate(360deg); }
+        }
+
+        /* ===== 增强分析面板 ===== */
+        .analysis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 28px; }
+        .analysis-mini-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            padding: 18px 16px;
+            text-align: center;
+            transition: background 0.25s, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s;
+        }
+        .analysis-mini-card:hover { background: rgba(255,255,255,0.06); transform: translateY(-2px) scale(1.02); }
+        .analysis-mini-label { font-size: 11px; color: var(--text3); letter-spacing: 0.5px; margin-bottom: 8px; text-transform: uppercase; }
+        .analysis-mini-value { font-size: 16px; font-weight: 700; color: var(--text); }
+        .analysis-mini-sub { font-size: 11px; color: var(--text3); margin-top: 6px; }
+
+        .strength-list { display: flex; flex-direction: column; gap: 8px; }
+        .strength-item {
+            display: flex; align-items: center; gap: 10px;
+            padding: 12px 16px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.04);
+            border-radius: 10px;
+            font-size: 13px;
+            color: var(--text2);
+            transition: background 0.2s, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s;
+        }
+        .strength-item:hover { background: rgba(255,255,255,0.05); transform: translateX(4px); border-color: rgba(255,255,255,0.08); }
+        .strength-dot {
+            width: 8px; height: 8px; min-width: 8px;
+            border-radius: 50%;
+        }
+        .strength-dot.green { background: var(--accent3); box-shadow: 0 0 8px rgba(56,217,198,0.4); }
+        .strength-dot.yellow { background: #f59e0b; box-shadow: 0 0 8px rgba(245,158,11,0.4); }
+        .strength-dot.red { background: #f87171; box-shadow: 0 0 8px rgba(248,113,113,0.4); }
+
+        /* ===== 匹配密钥 ===== */
+        .key-display { text-align: center; }
+        .key-input {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            font-size: 14px;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            color: var(--accent2);
+            text-align: center;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+        }
+        .key-input:focus {
+            outline: none;
+            border-color: rgba(124,110,240,0.4);
+            box-shadow: 0 0 0 4px rgba(124,110,240,0.08);
+        }
+        .key-input::placeholder { color: var(--text3); letter-spacing: 0; font-family: inherit; }
+
+        .match-score-circle {
+            width: 140px; height: 140px;
+            margin: 20px auto;
+            border-radius: 50%;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            position: relative;
+            background: conic-gradient(var(--accent) calc(var(--pct) * 3.6deg), rgba(255,255,255,0.05) 0deg);
+        }
+        .match-score-circle::before {
+            content: ""; position: absolute;
+            inset: 8px; border-radius: 50%;
+            background: #0a0a1a;
+        }
+        .match-score-inner {
+            position: relative; z-index: 1; text-align: center;
+        }
+        .match-score-pct { font-size: 36px; font-weight: 900; color: #fff; }
+        .match-score-label { font-size: 11px; color: var(--text3); letter-spacing: 1px; }
+
+        .match-dim-compare { margin-top: 20px; }
+        .match-dim-row {
+            display: flex; align-items: center; gap: 8px;
+            margin-bottom: 10px; font-size: 13px;
+        }
+        .match-dim-name { width: 56px; min-width: 56px; color: var(--text2); font-weight: 600; text-align: right; }
+        .match-dim-bars { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+        .match-dim-bar {
+            height: 10px; border-radius: 5px; position: relative;
+            background: rgba(255,255,255,0.04);
+            overflow: hidden;
+        }
+        .match-dim-bar.you { background: rgba(124,110,240,0.15); }
+        .match-dim-bar.you .fill { background: linear-gradient(90deg, rgba(124,110,240,0.6), var(--accent)); height: 100%; border-radius: 5px; }
+        .match-dim-bar.ta { background: rgba(56,217,198,0.15); }
+        .match-dim-bar.ta .fill { background: linear-gradient(90deg, rgba(56,217,198,0.6), var(--accent3)); height: 100%; border-radius: 5px; }
+        .match-dim-val { width: 30px; min-width: 30px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .match-dim-val.you { color: var(--accent); }
+        .match-dim-val.ta { color: var(--accent3); }
+        .match-legend {
+            display: flex; gap: 20px; justify-content: center;
+            margin: 12px 0 16px; font-size: 12px; color: var(--text3);
+        }
+        .match-legend span::before {
+            content: ""; display: inline-block;
+            width: 10px; height: 10px; border-radius: 3px;
+            margin-right: 6px; vertical-align: middle;
+        }
+        .match-legend .leg-you::before { background: var(--accent); }
+        .match-legend .leg-ta::before { background: var(--accent3); }
+
+        /* ===== 报告分隔 ===== */
+        .report-divider {
+            display: flex; align-items: center; gap: 16px;
+            margin: 36px 0 28px;
+            color: var(--text3);
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+        .report-divider::before, .report-divider::after {
+            content: ""; flex: 1; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--glass-border), transparent);
+        }
+
+        /* ===== 数据表格 ===== */
+        .table-wrap { overflow-x: auto; margin-bottom: 8px; }
+        .data-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 13px;
+        }
+        .data-table thead th {
+            background: rgba(124,110,240,0.1);
+            color: var(--accent2);
+            font-weight: 600;
+            font-size: 11px;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            padding: 12px 14px;
+            text-align: left;
+            border-bottom: 1px solid rgba(124,110,240,0.15);
+            white-space: nowrap;
+        }
+        .data-table thead th:first-child { border-radius: 10px 0 0 0; }
+        .data-table thead th:last-child { border-radius: 0 10px 0 0; }
+        .data-table tbody td {
+            padding: 12px 14px;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            color: var(--text2);
+            vertical-align: top;
+        }
+        .data-table tbody tr:hover td { background: rgba(255,255,255,0.02); }
+        .data-table tbody tr:last-child td { border-bottom: none; }
+        .data-table tbody tr:last-child td:first-child { border-radius: 0 0 0 10px; }
+        .data-table tbody tr:last-child td:last-child { border-radius: 0 0 10px 0; }
+        .data-table .score-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 13px;
+            font-variant-numeric: tabular-nums;
+        }
+        .score-badge.high { background: rgba(56,217,198,0.15); color: var(--accent3); }
+        .score-badge.mid { background: rgba(245,158,11,0.15); color: #f59e0b; }
+        .score-badge.low { background: rgba(248,113,113,0.15); color: #f87171; }
+
+        .data-table .level-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .level-tag.excellent { background: rgba(56,217,198,0.15); color: #38d9c6; }
+        .level-tag.good { background: rgba(124,110,240,0.15); color: #a78bfa; }
+        .level-tag.avg { background: rgba(245,158,11,0.15); color: #f59e0b; }
+        .level-tag.weak { background: rgba(248,113,113,0.15); color: #f87171; }
+
+        /* ===== 报告底部 ===== */
+        .report-footer {
+            margin-top: 40px;
+            padding-top: 24px;
+            border-top: 1px solid var(--glass-border);
+            text-align: center;
+            color: var(--text3);
+            font-size: 11px;
+            line-height: 2;
+        }
+
+        /* ===== 打印样式 (6页+报告) ===== */
+        @media print {
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            body { background: #fff !important; color: #1a1a2e !important; }
+            .bg-canvas, .bg-noise, .footer, .result-actions, .btn { display: none !important; }
+            .wrapper { max-width: 100% !important; padding: 0 !important; }
+            .wrapper.fullscreen { display: block !important; min-height: auto !important; }
+            .glass {
+                background: #fff !important;
+                backdrop-filter: none !important;
+                border: 1px solid #e5e7eb !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+                transform: none !important;
+                will-change: auto !important;
+                isolation: auto !important;
+            }
+            .page { display: block !important; padding: 20px 16px !important; }
+            .page.active { animation: none !important; }
+
+            /* 打印时隐藏hero区域，直接从详细报告开始 */
+            .result-hero,
+            .score-overview,
+            #resultPage > .chart-card:first-of-type,
+            .dim-bars,
+            .result-label,
+            .type-avatar,
+            .result-actions { display: none !important; }
+
+            /* 打印时展开所有折叠面板 */
+            .accordion-body { max-height: none !important; padding: 0 20px 24px !important; opacity: 1 !important; }
+            .accordion-arrow { display: none !important; }
+
+            /* 报告头 */
+            .report-meta { color: #666 !important; }
+            .result-hero {
+                background: linear-gradient(135deg, #f0ecff 0%, #e8f4f8 100%) !important;
+                border: 1px solid #d1d5db !important;
+                box-shadow: none !important;
+                page-break-inside: avoid;
+            }
+            .result-hero::before, .result-hero::after { display: none !important; }
+            .result-label { color: #888 !important; }
+            .result-type-name { color: #1a1a2e !important; font-size: 28px !important; }
+            .result-type-desc { color: #444 !important; }
+            .type-avatar { border-color: rgba(124,110,240,0.3) !important; animation: none !important; }
+            .type-avatar::before, .type-avatar::after { display: none !important; }
+
+            /* 评分卡 */
+            .score-overview { page-break-inside: avoid; }
+            .score-card { background: #f8f9fa !important; border: 1px solid #e5e7eb !important; }
+            .score-card-value { color: #1a1a2e !important; }
+            .score-card-value.high { color: #059669 !important; text-shadow: none !important; }
+            .score-card-value.mid { color: #d97706 !important; text-shadow: none !important; }
+            .score-card-value.low { color: #dc2626 !important; text-shadow: none !important; }
+            .score-card-label { color: #666 !important; }
+
+            /* 分析卡片 */
+            .analysis-section { page-break-inside: avoid; margin-bottom: 20px !important; }
+            .analysis-header {
+                background: #f0ecff !important;
+                color: #4c1d95 !important;
+                border: 1px solid #e0d4fd !important;
+            }
+            .analysis-body { color: #333 !important; }
+            .analysis-mini-card { background: #f8f9fa !important; border: 1px solid #e5e7eb !important; }
+            .analysis-mini-label { color: #888 !important; }
+            .analysis-mini-value { color: #1a1a2e !important; }
+            .analysis-mini-sub { color: #888 !important; }
+
+            /* 图表 */
+            .chart-card { page-break-inside: avoid; border: 1px solid #e5e7eb !important; background: #fafafa !important; }
+
+            /* 表格 */
+            .data-table thead th { background: #f0ecff !important; color: #4c1d95 !important; border-color: #e0d4fd !important; }
+            .data-table tbody td { color: #333 !important; border-color: #eee !important; }
+            .score-badge.high { background: #d1fae5 !important; color: #059669 !important; }
+            .score-badge.mid { background: #fef3c7 !important; color: #d97706 !important; }
+            .score-badge.low { background: #fee2e2 !important; color: #dc2626 !important; }
+
+            /* 分隔线 */
+            .report-divider { color: #888 !important; }
+            .report-divider::before, .report-divider::after { background: linear-gradient(90deg, transparent, #ddd, transparent) !important; }
+
+            /* 匹配卡 */
+            .match-card.best { background: #f0fdf4 !important; border-color: #bbf7d0 !important; }
+            .match-card.avoid { background: #fef2f2 !important; border-color: #fecaca !important; }
+            .match-card-tag { color: #666 !important; }
+            .match-card-list { color: #333 !important; }
+
+            /* 强弱项 */
+            .strength-item { background: #f8f9fa !important; border-color: #eee !important; }
+            .strength-item span { color: #333 !important; }
+
+            /* 匹配密钥 */
+            .key-input { background: #f8f9fa !important; border-color: #ddd !important; color: #4c1d95 !important; }
+            .match-score-circle { background: conic-gradient(#7c6ef0 calc(var(--pct) * 3.6deg), #eee 0deg) !important; }
+            .match-score-circle::before { background: #fff !important; }
+            .match-dim-bar.you { background: rgba(124,110,240,0.2) !important; }
+            .match-dim-bar.ta { background: rgba(56,217,198,0.2) !important; }
+            .match-dim-bar .fill { print-color-adjust: exact !important; }
+
+            /* 维度条 */
+            .dim-bar-fill { print-color-adjust: exact !important; }
+
+            /* 报告尾 */
+            .report-footer { color: #999 !important; border-color: #eee !important; }
+
+            /* 强制分页 */
+            .print-break { page-break-before: always; }
+
+            @page { margin: 1.5cm; size: A4; }
+        }
+
+        .result-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            opacity: 0.5;
+            margin-bottom: 16px;
+            font-weight: 500;
+        }
+        .result-type-name {
+            font-size: 34px;
+            font-weight: 900;
+            margin-bottom: 14px;
+            letter-spacing: 2px;
+            position: relative;
+        }
+        .result-type-desc {
+            font-size: 14px;
+            opacity: 0.7;
+            line-height: 1.7;
+            max-width: 460px;
+            margin: 0 auto;
+            font-weight: 400;
+        }
+
+        /* 评分卡 */
+        .score-overview { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 32px; }
+        .score-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            padding: 20px 10px;
+            text-align: center;
+            transition: background 0.25s, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s;
+        }
+        .score-card:hover { background: rgba(255,255,255,0.06); transform: translateY(-4px) scale(1.03); }
+        .score-card-value {
+            font-size: 36px;
+            font-weight: 800;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+        .score-card-value.high { color: var(--accent3); text-shadow: 0 0 24px rgba(56,217,198,0.3); }
+        .score-card-value.mid { color: #f59e0b; text-shadow: 0 0 24px rgba(245,158,11,0.3); }
+        .score-card-value.low { color: #f87171; text-shadow: 0 0 24px rgba(248,113,113,0.3); }
+        .score-card-label { font-size: 11px; color: var(--text3); margin-top: 10px; letter-spacing: 0.5px; }
+
+        /* 图表 */
+        .chart-card {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            padding: 24px 20px;
+            margin-bottom: 24px;
+            transition: border-color 0.3s;
+        }
+        .chart-card:hover { border-color: rgba(124,110,240,0.15); }
+        .chart-card-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text2);
+            margin-bottom: 16px;
+            display: flex; align-items: center; gap: 8px;
+            letter-spacing: 0.5px;
+        }
+        .chart-card-title .dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 8px rgba(124,110,240,0.5);
+        }
+
+        /* 维度条 */
+        .dim-bars { margin-bottom: 32px; }
+        .dim-bar-item { margin-bottom: 16px; }
+        .dim-bar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .dim-bar-name { font-size: 13px; font-weight: 600; color: var(--text2); letter-spacing: 0.3px; }
+        .dim-bar-score { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .dim-bar-track { height: 6px; background: rgba(255,255,255,0.04); border-radius: 3px; overflow: hidden; }
+        .dim-bar-fill {
+            height: 100%; border-radius: 3px;
+            transition: width 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+        }
+        .dim-bar-fill::after {
+            content: "";
+            position: absolute; right: 0; top: -1px; bottom: -1px; width: 20px;
+            border-radius: 0 3px 3px 0;
+            filter: blur(6px);
+        }
+        .dim-bar-fill.green  { background: linear-gradient(90deg, rgba(56,217,198,0.6), var(--accent3)); color: var(--accent3); }
+        .dim-bar-fill.green::after { background: var(--accent3); }
+        .dim-bar-fill.blue   { background: linear-gradient(90deg, rgba(124,110,240,0.6), var(--accent)); color: var(--accent); }
+        .dim-bar-fill.blue::after { background: var(--accent); }
+        .dim-bar-fill.orange { background: linear-gradient(90deg, rgba(245,158,11,0.6), #f59e0b); color: #f59e0b; }
+        .dim-bar-fill.orange::after { background: #f59e0b; }
+        .dim-bar-fill.red    { background: linear-gradient(90deg, rgba(248,113,113,0.6), #f87171); color: #f87171; }
+        .dim-bar-fill.red::after { background: #f87171; }
+
+        /* 分析 */
+        .analysis-section { margin-bottom: 28px; }
+        .analysis-header {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 14px;
+            padding-left: 16px;
+            border-left: 2px solid var(--accent);
+            letter-spacing: -0.2px;
+        }
+        .analysis-body {
+            font-size: 14px;
+            color: var(--text2);
+            line-height: 1.9;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.04);
+            border-radius: 14px;
+            padding: 20px 22px;
+        }
+
+        /* 匹配 */
+        .match-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 28px; }
+        .match-card { border-radius: 16px; padding: 20px; transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s; }
+        .match-card:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 8px 32px rgba(0,0,0,0.2); }
+        .match-card.best {
+            background: rgba(56,217,198,0.06);
+            border: 1px solid rgba(56,217,198,0.15);
+        }
+        .match-card.avoid {
+            background: rgba(248,113,113,0.05);
+            border: 1px solid rgba(248,113,113,0.12);
+        }
+        .match-card-tag {
+            font-size: 10px; font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+        .match-card.best .match-card-tag { color: var(--accent3); }
+        .match-card.avoid .match-card-tag { color: #f87171; }
+        .match-card-list { font-size: 13px; color: var(--text); line-height: 1.9; font-weight: 500; }
+
+        /* 底部 */
+        /* ===== 手风琴面板 ===== */
+        .accordion { margin-bottom: 28px; }
+        .accordion-item {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px;
+            margin-bottom: 8px;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+        .accordion-item:hover { border-color: rgba(124,110,240,0.2); }
+        .accordion-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 16px 20px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text);
+            user-select: none;
+            transition: color 0.2s, background 0.25s;
+        }
+        .accordion-header:hover { color: var(--accent2); background: rgba(124,110,240,0.04); }
+        .accordion-arrow {
+            font-size: 14px;
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s;
+            color: var(--text3);
+        }
+        .accordion-item.open .accordion-arrow { transform: rotate(180deg); color: var(--accent2); }
+        .accordion-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s cubic-bezier(0.16, 1, 0.3, 1), padding 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s;
+            padding: 0 20px;
+            opacity: 0;
+        }
+        .accordion-item.open .accordion-body {
+            max-height: 4000px;
+            padding: 0 20px 24px;
+            opacity: 1;
+        }
+        .accordion-item.temp-open .accordion-body {
+            max-height: 4000px;
+            padding: 0 20px 24px;
+            opacity: 1;
+        }
+
+        .result-actions {
+            display: flex; gap: 10px;
+            margin-top: 36px;
+            padding-top: 28px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+        .result-actions .btn { flex: 1; font-size: 13px; padding: 14px 0; }
+
+        /* ===== 分享提示 ===== */
+        .share-toast {
+            position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%) translateY(20px);
+            background: rgba(56,217,198,0.95);
+            color: #06060f;
+            padding: 12px 28px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            opacity: 0;
+            transition: opacity 0.3s, transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+            z-index: 9999;
+            pointer-events: none;
+            box-shadow: 0 8px 32px rgba(56,217,198,0.3);
+        }
+        .share-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        .share-overlay {
+            position: fixed; inset: 0;
+            background: rgba(6,6,15,0.7);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 9999;
+            opacity: 0; visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+        .share-overlay.active { opacity: 1; visibility: visible; }
+        .share-overlay-box {
+            text-align: center; color: var(--text);
+        }
+        .share-overlay-spinner {
+            width: 40px; height: 40px; margin: 0 auto 16px;
+            border: 3px solid rgba(124,110,240,0.2);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: shareSpin 0.8s linear infinite;
+        }
+        @keyframes shareSpin { to { transform: rotate(360deg); } }
+
+        /* ===== 页脚 ===== */
+        .footer {
+            text-align: center;
+            color: rgba(255,255,255,0.15);
+            font-size: 11px;
+            margin-top: 32px;
+            letter-spacing: 1px;
+        }
+
+        /* ===== 响应式 ===== */
+        @media (max-width: 500px) {
+            .page { padding: 32px 20px; }
+            .page-title { font-size: 26px; }
+            .result-type-name { font-size: 28px; }
+            .score-card-value { font-size: 28px; }
+            .score-overview { gap: 8px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-canvas"></div>
+    <div class="bg-noise"></div>
+
+    <div class="wrapper">
+        <div class="glass">
+            <!-- 首页 -->
+            <div id="homePage" class="page active">
+                <div style="text-align:center">
+                    <div class="hero-badge">AI 深度测评</div>
+                </div>
+                <h1 class="page-title">恋爱运势深度测评</h1>
+                <p class="page-desc">基于多维度性格分析模型，精准定位你的恋爱类型<br>生成专属运势报告与相处指南</p>
+                <div class="form-group">
+                    <label class="form-label">✏️ 姓名（选填）</label>
+                    <input id="nameInput" type="text" class="key-input" placeholder="选填，最多8个字" maxlength="8" style="text-align:left;letter-spacing:0;font-family:inherit">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">📅 出生日期</label>
+                    <div class="birth-select-group">
+                        <select id="yearSelect" class="birth-select"><option value="">年份</option></select>
+                        <select id="monthSelect" class="birth-select"><option value="">月份</option></select>
+                        <select id="daySelect" class="birth-select"><option value="">日期</option></select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">👤 性别</label>
+                    <div class="gender-options">
+                        <div class="gender-option"><input type="radio" name="gender" id="male" value="男"><label for="male">男</label></div>
+                        <div class="gender-option"><input type="radio" name="gender" id="female" value="女"><label for="female">女</label></div>
+                        <div class="gender-option"><input type="radio" name="gender" id="other" value="其他"><label for="other">其他</label></div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">💗 感情状态</label>
+                    <div class="gender-options">
+                        <div class="gender-option"><input type="radio" name="status" id="single" value="单身"><label for="single">单身</label></div>
+                        <div class="gender-option"><input type="radio" name="status" id="taken" value="恋爱中"><label for="taken">恋爱中</label></div>
+                        <div class="gender-option"><input type="radio" name="status" id="complex" value="暧昧中"><label for="complex">暧昧中</label></div>
+                    </div>
+                </div>
+                <button id="startTestBtn" class="btn btn-primary btn-start" disabled>开始测评 →</button>
+
+                <!-- 测评历史记录 -->
+                <div id="testHistorySection" style="display:none;margin-top:36px">
+                    <div class="report-divider">📜 历史测评记录</div>
+                    <div id="testHistoryList"></div>
+                </div>
+            </div>
+
+            <!-- 答题页 -->
+            <div id="questionPage" class="page">
+                <div class="question-progress"><div id="questionProgressBar" class="progress-bar" style="width:0%"></div></div>
+                <div id="questionNum" class="question-num">QUESTION <strong>1</strong> / 15</div>
+                <h2 id="questionTitle" class="question-title"></h2>
+                <div id="optionsList" class="options-list"></div>
+                <div class="question-btn-group">
+                    <button id="prevBtn" class="btn btn-secondary">← 上一题</button>
+                    <button id="nextBtn" class="btn btn-primary" disabled>下一题 →</button>
+                </div>
+            </div>
+
+            <!-- 结果页 -->
+            <div id="resultPage" class="page">
+                <div class="report-meta">
+                    <span id="reportDate"></span>
+                    <span class="sep"></span>
+                    <span id="reportUser"></span>
+                </div>
+
+                <div class="result-hero">
+                    <div class="result-label">YOUR LOVE TYPE</div>
+                    <div id="typeAvatar" class="type-avatar"></div>
+                    <div id="typeName" class="result-type-name"></div>
+                    <div id="typeDesc" class="result-type-desc"></div>
+                </div>
+
+                <div class="score-overview" id="scoreOverview"></div>
+
+                <div class="chart-card">
+                    <div class="chart-card-title"><span class="dot"></span> 恋爱五维特质</div>
+                    <canvas id="radarChart" height="280"></canvas>
+                </div>
+
+                <div id="dimBars" class="dim-bars"></div>
+
+                <!-- 可折叠面板系统 -->
+                <div class="accordion">
+                    <!-- 核心解析（默认展开） -->
+                    <div class="accordion-item open" data-panel="core">
+                        <div class="accordion-header">
+                            <span>🔬 核心解析</span>
+                            <span class="accordion-arrow">▾</span>
+                        </div>
+                        <div class="accordion-body">
+                            <div id="deepAnalysisGrid" class="analysis-grid"></div>
+                            <div id="featureContent" class="analysis-body" style="margin-top:16px"></div>
+                        </div>
+                    </div>
+
+                    <!-- 优势与成长 -->
+                    <div class="accordion-item" data-panel="strength">
+                        <div class="accordion-header">
+                            <span>💪 优势 & ⚠️ 成长空间</span>
+                            <span class="accordion-arrow">▾</span>
+                        </div>
+                        <div class="accordion-body">
+                            <div id="strengthWeakness" class="strength-list"></div>
+                        </div>
+                    </div>
+
+                    <!-- 详细数据 -->
+                    <div class="accordion-item" data-panel="data">
+                        <div class="accordion-header">
+                            <span>📊 详细数据</span>
+                            <span class="accordion-arrow">▾</span>
+                        </div>
+                        <div class="accordion-body">
+                            <div id="dimTableWrap" class="table-wrap"></div>
+                            <div style="margin-top:20px">
+                                <div class="analysis-section">
+                                    <div class="analysis-header">💕 恋爱语言</div>
+                                    <div id="loveLangContent" class="analysis-body"></div>
+                                </div>
+                                <div class="analysis-section">
+                                    <div class="analysis-header">⚔️ 冲突风格</div>
+                                    <div id="conflictContent" class="analysis-body"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 运势 -->
+                    <div class="accordion-item" data-panel="fortune">
+                        <div class="accordion-header">
+                            <span>🗓️ 运势趋势</span>
+                            <span class="accordion-arrow">▾</span>
+                        </div>
+                        <div class="accordion-body">
+                            <div id="fortuneContent" class="analysis-body" style="margin-bottom:20px"></div>
+                            <div class="chart-card" style="margin-bottom:20px">
+                                <div class="chart-card-title"><span class="dot"></span> 未来 12 个月</div>
+                                <canvas id="trendChart" height="220"></canvas>
+                            </div>
+                            <div id="monthlyTableWrap" class="table-wrap"></div>
+                        </div>
+                    </div>
+
+                    <!-- 匹配 -->
+                    <div class="accordion-item" data-panel="match">
+                        <div class="accordion-header">
+                            <span>💘 最佳匹配</span>
+                            <span class="accordion-arrow">▾</span>
+                        </div>
+                        <div class="accordion-body">
+                            <div id="matchCards" class="match-cards"></div>
+                            <div id="compatTableWrap" class="table-wrap"></div>
+                        </div>
+                    </div>
+
+                    <!-- 行动指南 -->
+                    <div class="accordion-item open" data-panel="action">
+                        <div class="accordion-header">
+                            <span>🎯 行动指南</span>
+                            <span class="accordion-arrow">▾</span>
+                        </div>
+                        <div class="accordion-body">
+                            <div id="statusAdviceContent" class="strength-list" style="margin-bottom:16px"></div>
+                            <div id="adviceContent" class="analysis-body" style="margin-bottom:16px"></div>
+                            <div class="analysis-header">✅ 推荐行动</div>
+                            <div id="actionChecklist" class="strength-list" style="margin-bottom:16px"></div>
+                            <div class="analysis-header">🚫 避雷清单</div>
+                            <div id="avoidChecklist" class="strength-list"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 报告尾部 -->
+                <div class="report-footer">
+                    <p>AI 恋爱运势测评 · 16型人格 · 5维度模型</p>
+                    <p id="reportFooterDate"></p>
+                </div>
+
+                <div class="result-actions">
+                    <button id="restartBtn" class="btn btn-secondary">重新测评</button>
+                    <button id="shareImgBtn" class="btn btn-secondary">📸 保存图片</button>
+                    <button id="savePageLinkBtn" class="btn btn-secondary">💾 保存页面链接</button>
+                    <button id="saveBtn" class="btn btn-primary">保存PDF</button>
+                </div>
+
+                <!-- 情侣匹配 -->
+                <div class="accordion" style="margin-top:24px">
+                    <div class="accordion-item" data-panel="couple">
+                        <div class="accordion-header">
+                            <span>🔗 情侣匹配</span>
+                            <span class="accordion-arrow">▾</span>
+                        </div>
+                        <div class="accordion-body">
+                            <div class="analysis-section">
+                                <div class="analysis-header">📤 你的匹配密钥</div>
+                                <div class="analysis-body">
+                                    <p style="margin-bottom:12px;font-size:13px;color:var(--text2)">复制密钥发给TA，TA做完测试后输入密钥即可查看匹配度</p>
+                                    <div class="key-display">
+                                        <input id="myKey" type="text" readonly class="key-input" value="">
+                                        <button id="copyKeyBtn" class="btn btn-primary" style="width:auto;padding:12px 24px;margin-top:10px">📋 复制密钥</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="analysis-section">
+                                <div class="analysis-header">📥 输入TA的密钥</div>
+                                <div class="analysis-body">
+                                    <div class="key-display">
+                                        <input id="partnerKey" type="text" class="key-input" placeholder="粘贴TA的匹配密钥…">
+                                        <div id="keyValidation" style="font-size:12px;margin-top:6px;min-height:18px;transition:color 0.3s"></div>
+                                        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+                                            <button id="matchBtn" class="btn btn-primary" style="width:auto;padding:12px 24px">💕 开始匹配</button>
+                                            <button id="clearMatchBtn" class="btn btn-secondary" style="width:auto;padding:12px 24px;display:none">🔄 重新输入</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="matchResultSection" class="analysis-section" style="display:none">
+                                <div class="analysis-header" id="matchResultHeader">💕 匹配结果</div>
+                                <div id="matchResultContent" class="analysis-body"></div>
+                            </div>
+                            <div id="matchHistorySection" class="analysis-section" style="display:none">
+                                <div class="analysis-header">📜 匹配历史</div>
+                                <div class="analysis-body">
+                                    <div id="matchHistoryList"></div>
+                                    <button id="clearHistoryBtn" class="btn btn-secondary" style="width:auto;padding:10px 20px;margin-top:12px;font-size:12px">🗑️ 清空历史</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">LOVE · FORTUNE · AI</div>
+    </div>
+
+    <!-- 分享提示 -->
+    <div id="shareToast" class="share-toast"></div>
+    <div id="shareOverlay" class="share-overlay">
+        <div class="share-overlay-box">
+            <div class="share-overlay-spinner"></div>
+            <div id="shareOverlayText">正在生成图片…</div>
+        </div>
+    </div>
+
+    <!-- 加载弹窗 -->
+    <div id="loadingModal" class="match-loading-modal">
+        <div class="ml-particles">
+            <div class="ml-dot"></div><div class="ml-dot"></div><div class="ml-dot"></div>
+            <div class="ml-dot"></div><div class="ml-dot"></div><div class="ml-dot"></div>
+            <div class="ml-dot"></div><div class="ml-dot"></div><div class="ml-dot"></div>
+            <div class="ml-dot"></div><div class="ml-dot"></div><div class="ml-dot"></div>
+        </div>
+        <div class="ml-rings">
+            <div class="ml-ring ml-ring-outer"></div>
+            <div class="ml-ring ml-ring-inner"></div>
+            <div class="ml-core">🔮</div>
+        </div>
+        <h2 class="ml-title">正在生成你的恋爱报告</h2>
+        <div class="ml-subtitle" id="loadingText">正在匹配专属恋爱维度模型…</div>
+        <div class="loading-progress" style="width:200px;margin-top:8px"><div id="loadingBar" class="loading-bar"></div></div>
+    </div>
+
+    <!-- 匹配专用高级加载页 -->
+    <div id="matchLoadingModal" class="match-loading-modal">
+        <div class="ml-particles">
+            <div class="ml-dot"></div><div class="ml-dot"></div><div class="ml-dot"></div>
+            <div class="ml-dot"></div><div class="ml-dot"></div><div class="ml-dot"></div>
+            <div class="ml-dot"></div><div class="ml-dot"></div><div class="ml-dot"></div>
+            <div class="ml-dot"></div><div class="ml-dot"></div><div class="ml-dot"></div>
+        </div>
+        <div class="ml-rings">
+            <div class="ml-ring ml-ring-outer"></div>
+            <div class="ml-ring ml-ring-inner"></div>
+            <div class="ml-core">💕</div>
+        </div>
+        <h2 class="ml-title" id="mlTitle">离线模型分析中</h2>
+        <div class="ml-subtitle" id="mlSubtitle">正在解析双方恋爱维度数据…</div>
+        <div class="ml-steps">
+            <div class="ml-step" id="mlStep0"></div>
+            <div class="ml-step-line" id="mlLine0"></div>
+            <div class="ml-step" id="mlStep1"></div>
+            <div class="ml-step-line" id="mlLine1"></div>
+            <div class="ml-step" id="mlStep2"></div>
+            <div class="ml-step-line" id="mlLine2"></div>
+            <div class="ml-step" id="mlStep3"></div>
+            <div class="ml-step-line" id="mlLine3"></div>
+            <div class="ml-step" id="mlStep4"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script>
+    (function(){
+    'use strict';
+    try{
+
+    /* ===== 存储兼容层（localStorage 不可用时自动降级到 cookie） ===== */
+    var _storageOk = false;
+    try { localStorage.setItem('__t', '1'); localStorage.removeItem('__t'); _storageOk = true; } catch(e) {}
+    var Store = {
+        get: function(k) {
+            try {
+                if (_storageOk) return localStorage.getItem(k);
+                // cookie fallback
+                var m = document.cookie.match(new RegExp('(?:^|; )' + k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + '=([^;]*)'));
+                return m ? decodeURIComponent(m[1]) : null;
+            } catch(e) { return null; }
+        },
+        set: function(k, v) {
+            try {
+                if (_storageOk) { localStorage.setItem(k, v); return; }
+                // cookie fallback (30天过期, 4KB够用)
+                document.cookie = k + '=' + encodeURIComponent(v) + ';path=/;max-age=' + (30*86400) + ';SameSite=Lax';
+            } catch(e) {}
+        }
+    };
+
+    /* ===== 数据 (v2 重构) ===== */
+
+    // ── 16 个精准恋爱人格类型，阈值差异 ≥15，代表真实可区分的心理模型 ──
+    const LOVE_TYPES=[
+        {id:1,name:"治愈型陪伴者",emoji:"🌿",desc:"你是恋爱里的温柔港湾，总能用共情和包容治愈伴侣的所有不安",
+         threshold:{共情力:85,包容度:80,安全感:75,责任感:70,主动性:55},
+         feature:"你天生具备极强的情绪感知力，能精准捕捉伴侣的情绪变化，给予恰到好处的安慰和支持。在恋爱中你更倾向于付出型的陪伴，不会强求轰轰烈烈的浪漫，更在意细水长流的温暖。你对伴侣的包容度极高，愿意接纳对方的不完美。",
+         advice:"在治愈他人的同时，不要忽略自己的情绪需求。学会向伴侣表达你的脆弱和不安，健康的恋爱是双向的治愈，而不是单方面的付出。",
+         bestMatch:["温柔体贴型","忠诚守候型","深度共情型"],avoid:["激情燃烧型","社交魅力型"]},
+        {id:2,name:"热情浪漫型",emoji:"🔥",desc:"你是恋爱中的火焰，总能用热情和创意点燃每一天的浪漫",
+         threshold:{共情力:65,包容度:55,安全感:60,责任感:70,主动性:92},
+         feature:"你对恋爱充满热情和期待，喜欢用各种方式表达爱意。你善于制造惊喜和浪漫，让恋爱生活充满新鲜感和激情。你的主动性极强，不会让感情变得平淡。",
+         advice:"热情虽好，但也要学会给对方空间。不要让炽热的爱成为对方的压力，学会在激情和安静之间找到平衡。",
+         bestMatch:["安静依恋型","治愈型陪伴者","理性守护型"],avoid:["独立自主型","热情浪漫型"]},
+        {id:3,name:"理性守护型",emoji:"🌊",desc:"你是恋爱中的定海神针，用理性和责任感守护着每一段感情",
+         threshold:{共情力:55,包容度:65,安全感:85,责任感:92,主动性:50},
+         feature:"你对待恋爱非常认真和负责，不会轻易开始一段感情，但一旦开始就会全力以赴。你善于用理性的方式处理恋爱中的问题，是伴侣最可靠的依靠。",
+         advice:"理性是你的优势，但恋爱也需要感性的滋养。试着放下分析和判断，用更柔软的方式感受爱情的美好。",
+         bestMatch:["温柔体贴型","安静依恋型","深度共情型"],avoid:["自由探索型","激情燃烧型"]},
+        {id:4,name:"自由探索型",emoji:"🦋",desc:"你是恋爱中的冒险家，总能带来新鲜感和意想不到的体验",
+         threshold:{共情力:50,包容度:60,安全感:45,责任感:50,主动性:85},
+         feature:"你喜欢自由和新鲜感，不愿被束缚在固定的恋爱模式中。你善于发现生活中的乐趣，总能为恋爱关系注入新的活力。",
+         advice:"自由是你的天性，但恋爱也需要承诺和稳定。学会在自由和责任之间找到平衡，给伴侣足够的安全感。",
+         bestMatch:["包容大度型","独立自主型","社交魅力型"],avoid:["忠诚守候型","理性守护型"]},
+        {id:5,name:"深度共情型",emoji:"💫",desc:"你是恋爱中的灵魂伴侣，能读懂伴侣未说出口的心事",
+         threshold:{共情力:92,包容度:70,安全感:65,责任感:60,主动性:55},
+         feature:"你拥有超乎常人的共情能力，能感知到伴侣最细微的情绪变化。在恋爱中你追求深度的情感连接，渴望灵魂层面的理解和被理解。",
+         advice:"你的共情能力是无价的礼物，但也要注意保护自己。不要被伴侣的负面情绪淹没，保持独立的情感边界同样重要。",
+         bestMatch:["治愈型陪伴者","温柔体贴型","忠诚守候型"],avoid:["社交魅力型","自由探索型"]},
+        {id:6,name:"安全守护型",emoji:"🛡️",desc:"你是恋爱中的安全港，让伴侣感受到最踏实的依靠",
+         threshold:{共情力:60,包容度:75,安全感:92,责任感:85,主动性:45},
+         feature:"你天生具有让人心安的能力，和你在一起，伴侣会感到无比踏实。你善于用稳定和可靠的行动表达爱意，是很多人梦寐以求的伴侣类型。",
+         advice:"安全感是你的强项，但也要避免过度控制。信任和放手也是安全感的重要组成部分。",
+         bestMatch:["热情浪漫型","治愈型陪伴者","自由探索型"],avoid:["激情燃烧型","社交魅力型"]},
+        {id:7,name:"社交魅力型",emoji:"✨",desc:"你是恋爱中的气氛担当，总能把恋爱过成最精彩的社交生活",
+         threshold:{共情力:55,包容度:60,安全感:55,责任感:50,主动性:88},
+         feature:"你热爱社交，善于营造活跃的氛围。在恋爱中你喜欢和伴侣一起参加各种社交活动，享受被关注和认可的感觉。",
+         advice:"社交能力是你的亮点，但也要给恋爱留出私密空间。有些最珍贵的时刻，是只属于两个人的。",
+         bestMatch:["安静依恋型","理性守护型","包容大度型"],avoid:["独立自主型","自由探索型"]},
+        {id:8,name:"安静依恋型",emoji:"🌸",desc:"你是恋爱中的静水深流，用沉默的陪伴表达最深的爱",
+         threshold:{共情力:72,包容度:68,安全感:78,责任感:72,主动性:25},
+         feature:"你不善于用言语表达爱意，但你的爱都在行动中。你习惯用默默的陪伴和细微的关怀来表达感情，是最真实而踏实的爱人。",
+         advice:"安静是你的特质，但也要学会主动表达。伴侣需要听到你的爱，而不只是感受到。偶尔的浪漫表达会让感情更甜蜜。",
+         bestMatch:["热情浪漫型","社交魅力型","治愈型陪伴者"],avoid:["社交魅力型","激情燃烧型"]},
+        {id:9,name:"完美追求型",emoji:"💎",desc:"你是恋爱中的高标准追求者，对感情有着极致的期待",
+         threshold:{共情力:50,包容度:48,安全感:70,责任感:92,主动性:62},
+         feature:"你对恋爱有着很高的标准和期待，追求完美的爱情。你非常注重细节，希望恋爱中的每一个环节都能做到最好。",
+         advice:"追求完美是驱动力，但接纳不完美才是真爱。学会欣赏伴侣的不完美，包容恋爱中的小瑕疵，会让感情更加深厚。",
+         bestMatch:["治愈型陪伴者","包容大度型","温柔体贴型"],avoid:["自由探索型","包容大度型"]},
+        {id:10,name:"独立自主型",emoji:"🏔️",desc:"你是恋爱中的独立个体，拥有完整的自我和丰富的内心世界",
+         threshold:{共情力:48,包容度:55,安全感:75,责任感:68,主动性:38},
+         feature:"你非常重视个人空间和独立性，在恋爱中不会失去自我。你有自己的爱好、朋友圈和人生目标，恋爱只是你精彩人生的一部分。",
+         advice:"独立是你的魅力所在，但恋爱需要适当的依赖。学会在保持独立的同时，也向伴侣展现你的需要和脆弱。",
+         bestMatch:["自由探索型","包容大度型","安全守护型"],avoid:["付出奉献型","激情燃烧型"]},
+        {id:11,name:"付出奉献型",emoji:"🕊️",desc:"你是恋爱中的无私天使，总是把伴侣的需求放在第一位",
+         threshold:{共情力:85,包容度:92,安全感:65,责任感:78,主动性:70},
+         feature:"你是天生的付出者，在恋爱中总是优先考虑伴侣的感受和需求。你不计较回报，愿意为爱的人做任何事情。",
+         advice:"无私的付出令人感动，但也要注意平衡。一味的付出可能会让你感到疲惫和委屈，学会接受伴侣的付出同样重要。",
+         bestMatch:["理性守护型","安全守护型","安静依恋型"],avoid:["自由探索型","独立自主型"]},
+        {id:12,name:"沟通协调型",emoji:"🌈",desc:"你是恋爱中的沟通高手，总能把矛盾化解于无形之中",
+         threshold:{共情力:75,包容度:72,安全感:62,责任感:72,主动性:68},
+         feature:"你非常善于沟通，能在恋爱中保持开放和坦诚的对话。当矛盾出现时，你总能用智慧和耐心找到解决方案。",
+         advice:"沟通是你的强项，但也要给伴侣处理情绪的时间。不是所有人都能像你一样擅长表达，给对方一些空间和耐心。",
+         bestMatch:["安静依恋型","治愈型陪伴者","理性守护型"],avoid:["自由探索型","激情燃烧型"]},
+        {id:13,name:"忠诚守候型",emoji:"⚓",desc:"你是恋爱中最坚定的选择，一旦认定就永远不会放手",
+         threshold:{共情力:62,包容度:72,安全感:92,责任感:92,主动性:35},
+         feature:"你对感情极其忠诚和专一，不会轻易动摇。你的爱是持久而稳定的，经得起时间和距离的考验。",
+         advice:"忠诚是珍贵的品质，但也要保持恋爱的新鲜感。不要因为太过确定而忽略了经营，持续为感情注入活力。",
+         bestMatch:["治愈型陪伴者","深度共情型","温柔体贴型"],avoid:["自由探索型","社交魅力型"]},
+        {id:14,name:"温柔体贴型",emoji:"🌙",desc:"你是恋爱中的春风，用温柔化解一切，让爱如沐春风",
+         threshold:{共情力:80,包容度:85,安全感:72,责任感:62,主动性:50},
+         feature:"你的温柔是你的超能力。和你在一起，伴侣总能感到被呵护和珍惜。你善于用温柔的方式处理矛盾和分歧。",
+         advice:"温柔是珍贵的品质，但也要学会在必要时坚定立场。温柔不代表没有底线，健康的恋爱需要相互尊重。",
+         bestMatch:["理性守护型","忠诚守候型","安全守护型"],avoid:["激情燃烧型","社交魅力型"]},
+        {id:15,name:"激情燃烧型",emoji:"🌹",desc:"你是恋爱中的烈焰，爱得轰轰烈烈、全情投入",
+         threshold:{共情力:55,包容度:45,安全感:42,责任感:50,主动性:95},
+         feature:"你爱得热烈而深沉，一旦爱上就全身心投入。你的恋爱充满了激情和戏剧性，让人刻骨铭心。",
+         advice:"激情是恋爱的燃料，但稳定的感情需要持续的经营。学会在激情之余，也为恋爱搭建稳固的基石。",
+         bestMatch:["安全守护型","安静依恋型","包容大度型"],avoid:["治愈型陪伴者","深度共情型"]},
+        {id:16,name:"包容大度型",emoji:"🤲",desc:"你是恋爱中的大海，能容纳伴侣的一切，给予无条件的爱",
+         threshold:{共情力:68,包容度:95,安全感:78,责任感:68,主动性:42},
+         feature:"你的包容力超乎寻常，能接纳伴侣的各种缺点和不足。你不计较小事，善于用宽广的心胸看待恋爱中的问题。",
+         advice:"包容是美德，但不代表纵容。有些底线是不能退让的，学会在包容和原则之间找到平衡。",
+         bestMatch:["热情浪漫型","自由探索型","社交魅力型"],avoid:["完美追求型","激情燃烧型"]}
+    ];
+
+    // ── 题库 v3：每个维度 40 题，共 200 题，抽取 15 题（每维度 3 题） ──
+    // 选项得分分布：95 / 65 / 40 / 15（拉开梯度但不过于明显）
+    // 每题 4 个选项代表不同心理倾向，而非简单的好/坏
+    const QUESTION_BANK=[
+        {id:1,question:"当伴侣情绪低落时，你通常会怎么做？",dimension:"共情力",options:[{text:"主动询问并耐心倾听对方的感受",dimension:"共情力",score:95},{text:"默默陪伴，等对方自己说",dimension:"共情力",score:65},{text:"讲道理分析原因，帮对方解决问题",dimension:"共情力",score:40},{text:"给对方买好吃的或礼物来安慰",dimension:"共情力",score:15}]},
+        {id:2,question:"伴侣哭泣时你的第一反应是？",dimension:"共情力",options:[{text:"紧紧抱住对方，让TA在怀里哭",dimension:"共情力",score:95},{text:"递纸巾，轻声安慰",dimension:"共情力",score:65},{text:"问发生了什么，想帮忙解决",dimension:"共情力",score:40},{text:"手足无措，不知道该怎么办",dimension:"共情力",score:15}]},
+        {id:3,question:"你的伴侣突然说想一个人静静，你会？",dimension:"共情力",options:[{text:"理解并给对方空间，过会儿再关心",dimension:"共情力",score:95},{text:"表面答应但心里不舒服",dimension:"共情力",score:65},{text:"追问到底怎么了",dimension:"共情力",score:40},{text:"觉得被冷落了，发脾气",dimension:"共情力",score:15}]},
+        {id:4,question:"伴侣倾诉工作压力很大时，你会？",dimension:"共情力",options:[{text:"认真听完，共情地说「辛苦了，我在」",dimension:"共情力",score:95},{text:"分享自己类似的经历来安慰",dimension:"共情力",score:65},{text:"给TA出谋划策想办法",dimension:"共情力",score:40},{text:"说「别想那么多，没什么大不了」",dimension:"共情力",score:15}]},
+        {id:5,question:"看到伴侣在聚会上一个人坐在角落，你会？",dimension:"共情力",options:[{text:"悄悄过去陪TA，问怎么了",dimension:"共情力",score:95},{text:"远远看着，偶尔投去关心的目光",dimension:"共情力",score:65},{text:"觉得TA可能只是累了，不用管",dimension:"共情力",score:40},{text:"继续跟别人聊天，没注意到",dimension:"共情力",score:15}]},
+        {id:6,question:"伴侣跟你分享小时候的伤痛回忆，你会？",dimension:"共情力",options:[{text:"认真听完，轻轻握住TA的手",dimension:"共情力",score:95},{text:"表示理解和同情",dimension:"共情力",score:65},{text:"试图分析为什么会这样",dimension:"共情力",score:40},{text:"转移话题，不想让气氛太沉重",dimension:"共情力",score:15}]},
+        {id:7,question:"你能在聊天中察觉到对方语气的细微变化吗？",dimension:"共情力",options:[{text:"几乎总能察觉，并主动关心",dimension:"共情力",score:95},{text:"有时能感觉到，但不确定",dimension:"共情力",score:65},{text:"听不出什么特别的",dimension:"共情力",score:40},{text:"完全不在意对方的语气",dimension:"共情力",score:15}]},
+        {id:8,question:"伴侣考试没考好很沮丧，你会？",dimension:"共情力",options:[{text:"先安慰情绪再说，「不管怎样我都在」",dimension:"共情力",score:95},{text:"说「没关系下次加油」",dimension:"共情力",score:65},{text:"分析哪里没考好，教TA怎么改进",dimension:"共情力",score:40},{text:"说「一次考试而已不用在意」",dimension:"共情力",score:15}]},
+        {id:9,question:"朋友失恋找你倾诉，你会？",dimension:"共情力",options:[{text:"安静地听TA哭，陪着就好",dimension:"共情力",score:95},{text:"给TA倒杯水，聊聊天",dimension:"共情力",score:65},{text:"分析分手原因，给建议",dimension:"共情力",score:40},{text:"说「旧的不去新的不来」",dimension:"共情力",score:15}]},
+        {id:10,question:"你注意到伴侣今天穿了新衣服，你会？",dimension:"共情力",options:[{text:"认真夸赞，注意到细节的变化",dimension:"共情力",score:95},{text:"说「挺好看的」",dimension:"共情力",score:65},{text:"没什么特别反应",dimension:"共情力",score:40},{text:"没注意TA穿了什么",dimension:"共情力",score:15}]},
+        {id:11,question:"伴侣在社交媒体上发了一条很丧的动态，你会？",dimension:"共情力",options:[{text:"马上私信关心，问问发生了什么",dimension:"共情力",score:95},{text:"点个赞表示看到了",dimension:"共情力",score:65},{text:"当作没看到",dimension:"共情力",score:40},{text:"觉得TA又在矫情",dimension:"共情力",score:15}]},
+        {id:12,question:"你们一起看电影时，主角经历了悲惨遭遇，你会？",dimension:"共情力",options:[{text:"跟着流泪，和伴侣一起讨论感受",dimension:"共情力",score:95},{text:"心里有点难过但不表露",dimension:"共情力",score:65},{text:"理性分析剧情",dimension:"共情力",score:40},{text:"觉得剧情太假了",dimension:"共情力",score:15}]},
+        {id:13,question:"伴侣的宠物去世了，你会？",dimension:"共情力",options:[{text:"陪TA一起难过，给TA温暖的拥抱",dimension:"共情力",score:95},{text:"安慰说「它去了更好的地方」",dimension:"共情力",score:65},{text:"建议再养一只新的",dimension:"共情力",score:40},{text:"觉得只是一只动物而已",dimension:"共情力",score:15}]},
+        {id:14,question:"你的伴侣说「我今天心情不太好」但不解释原因，你会？",dimension:"共情力",options:[{text:"说「我在这，想说的时候随时找我」",dimension:"共情力",score:95},{text:"问几句就不追问了",dimension:"共情力",score:65},{text:"一直追问到底怎么了",dimension:"共情力",score:40},{text:"说「那你开心点呗」",dimension:"共情力",score:15}]},
+        {id:15,question:"在团队中有人明显情绪不佳，你会？",dimension:"共情力",options:[{text:"主动上前关心，询问是否需要帮助",dimension:"共情力",score:95},{text:"在群里发个表情包试图活跃气氛",dimension:"共情力",score:65},{text:"装作没注意到",dimension:"共情力",score:40},{text:"觉得跟自己无关",dimension:"共情力",score:15}]},
+        {id:16,question:"伴侣因为工作被领导批评了来找你诉苦，你会？",dimension:"共情力",options:[{text:"先让TA把委屈都说出来，再说安慰的话",dimension:"共情力",score:95},{text:"说「别难过，领导不懂你」",dimension:"共情力",score:65},{text:"给TA分析领导的话是否有道理",dimension:"共情力",score:40},{text:"说「工作的事别带回家里来」",dimension:"共情力",score:15}]},
+        {id:17,question:"你如何看待伴侣在你面前流泪？",dimension:"共情力",options:[{text:"这是信任我的表现，我会好好珍惜",dimension:"共情力",score:95},{text:"有点心疼但不知怎么表达",dimension:"共情力",score:65},{text:"希望TA能坚强一点",dimension:"共情力",score:40},{text:"不太喜欢看别人哭",dimension:"共情力",score:15}]},
+        {id:18,question:"伴侣加班到很晚回来很疲惫，你会？",dimension:"共情力",options:[{text:"准备好热水和夜宵，安静地陪着TA",dimension:"共情力",score:95},{text:"说「辛苦了」然后给TA倒杯水",dimension:"共情力",score:65},{text:"问「今天怎么这么晚」",dimension:"共情力",score:40},{text:"说「我也很累啊」",dimension:"共情力",score:15}]},
+        {id:19,question:"你觉得自己能理解不同文化背景的人的情感表达方式吗？",dimension:"共情力",options:[{text:"会主动去了解和适应不同的情感表达",dimension:"共情力",score:95},{text:"大概理解，但不太深入",dimension:"共情力",score:65},{text:"只理解自己熟悉的表达方式",dimension:"共情力",score:40},{text:"觉得没必要去理解",dimension:"共情力",score:15}]},
+        {id:20,question:"伴侣说「你不理解我」时，你会？",dimension:"共情力",options:[{text:"认真倾听，试着从TA的角度重新理解",dimension:"共情力",score:95},{text:"有点委屈，但愿意再试试",dimension:"共情力",score:65},{text:"觉得TA不讲道理",dimension:"共情力",score:40},{text:"说「你也没理解我啊」",dimension:"共情力",score:15}]},
+        {id:21,question:"看到流浪猫狗，你的第一反应是？",dimension:"共情力",options:[{text:"觉得很心疼，想帮帮它们",dimension:"共情力",score:95},{text:"有点同情但无能为力",dimension:"共情力",score:65},{text:"觉得这是自然法则",dimension:"共情力",score:40},{text:"没什么感觉",dimension:"共情力",score:15}]},
+        {id:22,question:"伴侣的父母生病了TA很焦虑，你会？",dimension:"共情力",options:[{text:"陪TA一起面对，帮TA分担压力",dimension:"共情力",score:95},{text:"安慰几句，让TA别太担心",dimension:"共情力",score:65},{text:"给TA出主意怎么处理",dimension:"共情力",score:40},{text:"说「生病很正常，别太紧张」",dimension:"共情力",score:15}]},
+        {id:23,question:"当两个朋友吵架都来找你诉苦时，你会？",dimension:"共情力",options:[{text:"分别倾听双方的感受，不做评判",dimension:"共情力",score:95},{text:"谁先说就帮谁",dimension:"共情力",score:65},{text:"直接给谁对谁错下结论",dimension:"共情力",score:40},{text:"不想掺和这事",dimension:"共情力",score:15}]},
+        {id:24,question:"你能在伴侣说话之前猜到TA想说什么吗？",dimension:"共情力",options:[{text:"经常能猜到，因为我们太了解了",dimension:"共情力",score:95},{text:"偶尔能感觉到",dimension:"共情力",score:65},{text:"完全猜不到",dimension:"共情力",score:40},{text:"也不会去猜",dimension:"共情力",score:15}]},
+        {id:25,question:"伴侣在工作中获得了成就很开心，你会？",dimension:"共情力",options:[{text:"由衷地为TA高兴，一起庆祝",dimension:"共情力",score:95},{text:"说「真棒」然后继续做自己的事",dimension:"共情力",score:65},{text:"觉得这是理所应当的",dimension:"共情力",score:40},{text:"有点嫉妒",dimension:"共情力",score:15}]},
+        {id:26,question:"你如何看待共情在恋爱中的作用？",dimension:"共情力",options:[{text:"是恋爱中最重要的能力之一",dimension:"共情力",score:95},{text:"有帮助但不是最关键的",dimension:"共情力",score:65},{text:"不太重要，行动更重要",dimension:"共情力",score:40},{text:"觉得共情是软弱的表现",dimension:"共情力",score:15}]},
+        {id:27,question:"伴侣跟你抱怨TA的朋友，你会？",dimension:"共情力",options:[{text:"先倾听TA的感受，然后一起分析",dimension:"共情力",score:95},{text:"站在伴侣这边批评那个朋友",dimension:"共情力",score:65},{text:"给TA讲道理，朋友也不容易",dimension:"共情力",score:40},{text:"说「那你别跟TA玩了」",dimension:"共情力",score:15}]},
+        {id:28,question:"你能在争吵中理解对方为什么生气吗？",dimension:"共情力",options:[{text:"即使生气也会试着理解对方的立场",dimension:"共情力",score:95},{text:"冷静下来后能理解",dimension:"共情力",score:65},{text:"只在意自己的感受",dimension:"共情力",score:40},{text:"不理解也不想理解",dimension:"共情力",score:15}]},
+        {id:29,question:"当你的情绪和伴侣的情绪同时很糟糕时，你会？",dimension:"共情力",options:[{text:"先放下自己的情绪照顾对方",dimension:"共情力",score:95},{text:"两边都不太能顾得上",dimension:"共情力",score:65},{text:"优先处理自己的情绪",dimension:"共情力",score:40},{text:"完全顾不上对方",dimension:"共情力",score:15}]},
+        {id:30,question:"伴侣的家人遭遇不幸，TA很悲痛，你会？",dimension:"共情力",options:[{text:"寸步不离地陪在TA身边，给TA力量",dimension:"共情力",score:95},{text:"表达哀悼，给TA空间",dimension:"共情力",score:65},{text:"劝TA节哀顺变",dimension:"共情力",score:40},{text:"不知道该说什么",dimension:"共情力",score:15}]},
+        {id:31,question:"你如何看待「情绪劳动」这个概念？",dimension:"共情力",options:[{text:"是恋爱中很重要的一部分，需要互相体谅",dimension:"共情力",score:95},{text:"有道理但不需要太计较",dimension:"共情力",score:65},{text:"觉得没必要想这么多",dimension:"共情力",score:40},{text:"从没听过这个概念",dimension:"共情力",score:15}]},
+        {id:32,question:"看到伴侣很努力但结果不好，你会？",dimension:"共情力",options:[{text:"肯定TA的努力过程，结果不重要",dimension:"共情力",score:95},{text:"安慰说「下次一定会好的」",dimension:"共情力",score:65},{text:"帮TA分析哪里可以改进",dimension:"共情力",score:40},{text:"说「早说了这样做不行」",dimension:"共情力",score:15}]},
+        {id:33,question:"你通常多久会主动关心伴侣的情绪状态？",dimension:"共情力",options:[{text:"每天都会关注，随时感受TA的变化",dimension:"共情力",score:95},{text:"经常关心",dimension:"共情力",score:65},{text:"偶尔问问",dimension:"共情力",score:40},{text:"很少主动问",dimension:"共情力",score:15}]},
+        {id:34,question:"伴侣跟你说了一些很私密的童年经历，你会？",dimension:"共情力",options:[{text:"认真倾听，给予温暖和理解",dimension:"共情力",score:95},{text:"感动于TA的信任",dimension:"共情力",score:65},{text:"想帮TA分析和治愈",dimension:"共情力",score:40},{text:"不太想听这些沉重的事",dimension:"共情力",score:15}]},
+        {id:35,question:"你对他人面部表情的敏感度如何？",dimension:"共情力",options:[{text:"能从微表情中读出很多情绪",dimension:"共情力",score:95},{text:"大致能判断喜怒哀乐",dimension:"共情力",score:65},{text:"不太注意表情",dimension:"共情力",score:40},{text:"对表情变化不敏感",dimension:"共情力",score:15}]},
+        {id:36,question:"当你很累但伴侣需要安慰时，你会？",dimension:"共情力",options:[{text:"即使疲惫也会打起精神陪着TA",dimension:"共情力",score:95},{text:"尽量安慰但效果一般",dimension:"共情力",score:65},{text:"坦白说「我现在也很难受」",dimension:"共情力",score:40},{text:"让TA明天再说",dimension:"共情力",score:15}]},
+        {id:37,question:"你如何看待伴侣对你的依赖？",dimension:"共情力",options:[{text:"感到被需要是一种幸福",dimension:"共情力",score:95},{text:"适度依赖可以接受",dimension:"共情力",score:65},{text:"希望对方更独立",dimension:"共情力",score:40},{text:"不喜欢被依赖",dimension:"共情力",score:15}]},
+        {id:38,question:"伴侣在公共场合突然情绪崩溃，你会？",dimension:"共情力",options:[{text:"立刻带TA到安静的地方，温柔安慰",dimension:"共情力",score:95},{text:"轻声说「我们走吧」",dimension:"共情力",score:65},{text:"有点尴尬，不知怎么处理",dimension:"共情力",score:40},{text:"希望TA能控制住自己",dimension:"共情力",score:15}]},
+        {id:39,question:"你觉得自己比一般人更能感受他人的情绪吗？",dimension:"共情力",options:[{text:"是的，这是我的天赋",dimension:"共情力",score:95},{text:"差不多",dimension:"共情力",score:65},{text:"可能还不如一般人",dimension:"共情力",score:40},{text:"从没想过这个问题",dimension:"共情力",score:15}]},
+        {id:40,question:"当伴侣因为小事难过你觉得不值时，你会？",dimension:"共情力",options:[{text:"尊重TA的感受，小事对TA来说也是大事",dimension:"共情力",score:95},{text:"安慰但内心觉得没必要",dimension:"共情力",score:65},{text:"直接说「这点小事不至于」",dimension:"共情力",score:40},{text:"不理解为什么这么玻璃心",dimension:"共情力",score:15}]},
+        {id:41,question:"伴侣做了一件让你很不开心的事，你会？",dimension:"包容度",options:[{text:"先冷静下来，然后温和地表达自己的感受",dimension:"包容度",score:95},{text:"忍着不说，自己消化情绪",dimension:"包容度",score:65},{text:"直接发脾气，让对方知道你很生气",dimension:"包容度",score:40},{text:"冷战好几天不理对方",dimension:"包容度",score:15}]},
+        {id:42,question:"发现伴侣的缺点，你会？",dimension:"包容度",options:[{text:"接纳这些缺点，因为爱的是完整的人",dimension:"包容度",score:95},{text:"尝试温和地帮助对方改变",dimension:"包容度",score:65},{text:"暗自嫌弃，但不说",dimension:"包容度",score:40},{text:"直接指出并要求改正",dimension:"包容度",score:15}]},
+        {id:43,question:"伴侣犯了很大的错误伤害了你，你会？",dimension:"包容度",options:[{text:"尝试理解对方的处境，给彼此机会",dimension:"包容度",score:95},{text:"很受伤但选择原谅",dimension:"包容度",score:65},{text:"会记恨很久才释怀",dimension:"包容度",score:40},{text:"绝不原谅，直接分手",dimension:"包容度",score:15}]},
+        {id:44,question:"伴侣的消费习惯和你完全不同，你会？",dimension:"包容度",options:[{text:"尊重对方的消费观念，找到平衡点",dimension:"包容度",score:95},{text:"建议对方适当改变",dimension:"包容度",score:65},{text:"不太能接受，经常因此吵架",dimension:"包容度",score:40},{text:"要求对方必须按你的方式来",dimension:"包容度",score:15}]},
+        {id:45,question:"你和伴侣吵架后，通常会？",dimension:"包容度",options:[{text:"主动道歉，不管谁对谁错",dimension:"包容度",score:95},{text:"等双方冷静后再好好沟通",dimension:"包容度",score:65},{text:"等对方先来道歉",dimension:"包容度",score:40},{text:"绝不道歉，认为对方应该来哄你",dimension:"包容度",score:15}]},
+        {id:46,question:"伴侣的某个习惯让你很不舒服，你会？",dimension:"包容度",options:[{text:"尝试接纳，毕竟每个人都有自己的习惯",dimension:"包容度",score:95},{text:"委婉地提出能不能改改",dimension:"包容度",score:65},{text:"忍着不说但越来越烦躁",dimension:"包容度",score:40},{text:"直接要求对方改掉",dimension:"包容度",score:15}]},
+        {id:47,question:"伴侣忘了一个重要的纪念日，你会？",dimension:"包容度",options:[{text:"理解TA可能太忙了，一起补过",dimension:"包容度",score:95},{text:"有点失落但不生气",dimension:"包容度",score:65},{text:"明确表达你的失望",dimension:"包容度",score:40},{text:"大吵一架，觉得TA不重视你",dimension:"包容度",score:15}]},
+        {id:48,question:"对方的家庭背景和你差距很大，你会？",dimension:"包容度",options:[{text:"觉得这些不重要，人最重要",dimension:"包容度",score:95},{text:"有些担心但试着接受",dimension:"包容度",score:65},{text:"会纠结以后会不会有矛盾",dimension:"包容度",score:40},{text:"直接分手，觉得门不当户不对",dimension:"包容度",score:15}]},
+        {id:49,question:"伴侣说了一个你完全不同意的观点，你会？",dimension:"包容度",options:[{text:"认真听完，尊重TA的看法",dimension:"包容度",score:95},{text:"不反驳但心里不认同",dimension:"包容度",score:65},{text:"直接反驳，说出自己的看法",dimension:"包容度",score:40},{text:"觉得对方怎么会有这种想法",dimension:"包容度",score:15}]},
+        {id:50,question:"对方在朋友面前说了让你丢面子的话，你会？",dimension:"包容度",options:[{text:"私下温和地告诉TA你的感受",dimension:"包容度",score:95},{text:"当场不高兴但不发作",dimension:"包容度",score:65},{text:"当场反驳TA",dimension:"包容度",score:40},{text:"记恨很久，反复提起",dimension:"包容度",score:15}]},
+        {id:51,question:"伴侣做了一件蠢事在你面前很窘迫，你会？",dimension:"包容度",options:[{text:"笑着说「没事啦」帮TA解围",dimension:"包容度",score:95},{text:"当作没看到",dimension:"包容度",score:65},{text:"忍不住笑了",dimension:"包容度",score:40},{text:"嘲笑TA怎么这么笨",dimension:"包容度",score:15}]},
+        {id:52,question:"你能接受伴侣有自己你完全不懂的爱好吗？",dimension:"包容度",options:[{text:"完全支持，每个人都有自己的天地",dimension:"包容度",score:95},{text:"可以接受但不感兴趣",dimension:"包容度",score:65},{text:"觉得TA浪费时间",dimension:"包容度",score:40},{text:"要求TA把时间花在更有意义的事上",dimension:"包容度",score:15}]},
+        {id:53,question:"伴侣的穿衣风格和你审美完全不同，你会？",dimension:"包容度",options:[{text:"欣赏TA的独特风格",dimension:"包容度",score:95},{text:"不会说什么但心里有看法",dimension:"包容度",score:65},{text:"委婉建议TA换换风格",dimension:"包容度",score:40},{text:"直接说「你穿这个不好看」",dimension:"包容度",score:15}]},
+        {id:54,question:"伴侣在某件事上犯了你曾经提醒过的错误，你会？",dimension:"包容度",options:[{text:"不说「我早说过」，帮TA一起解决",dimension:"包容度",score:95},{text:"心里有点埋怨但不说",dimension:"包容度",score:65},{text:"说「我早就告诉过你」",dimension:"包容度",score:40},{text:"大发脾气，说「你看吧」",dimension:"包容度",score:15}]},
+        {id:55,question:"你能原谅伴侣善意的谎言吗？",dimension:"包容度",options:[{text:"能理解出发点，选择原谅",dimension:"包容度",score:95},{text:"看情况而定",dimension:"包容度",score:65},{text:"会很生气，谎言就是谎言",dimension:"包容度",score:40},{text:"绝对不会原谅",dimension:"包容度",score:15}]},
+        {id:56,question:"伴侣喜欢熬夜而你习惯早睡，你会？",dimension:"包容度",options:[{text:"找到两人都舒服的作息方案",dimension:"包容度",score:95},{text:"自己先睡，不管TA",dimension:"包容度",score:65},{text:"要求TA改掉熬夜习惯",dimension:"包容度",score:40},{text:"因为作息不同经常吵架",dimension:"包容度",score:15}]},
+        {id:57,question:"你的朋友说伴侣的坏话，你会？",dimension:"包容度",options:[{text:"为伴侣说话，但也不完全否认朋友说的",dimension:"包容度",score:95},{text:"心里有点动摇但嘴上不说",dimension:"包容度",score:65},{text:"觉得朋友说得有道理",dimension:"包容度",score:40},{text:"附和朋友一起吐槽",dimension:"包容度",score:15}]},
+        {id:58,question:"伴侣的前任留下的东西还在TA家里，你会？",dimension:"包容度",options:[{text:"不介意，那只是过去的痕迹",dimension:"包容度",score:95},{text:"心里不太舒服但不说",dimension:"包容度",score:65},{text:"要求TA全部扔掉",dimension:"包容度",score:40},{text:"非常生气，觉得TA还忘不了前任",dimension:"包容度",score:15}]},
+        {id:59,question:"对方的某个价值观和你有严重分歧，你会？",dimension:"包容度",options:[{text:"深入讨论，寻找共识或尊重差异",dimension:"包容度",score:95},{text:"试着理解但说服不了自己",dimension:"包容度",score:65},{text:"觉得三观不合很难继续",dimension:"包容度",score:40},{text:"直接分，三观不合没法在一起",dimension:"包容度",score:15}]},
+        {id:60,question:"伴侣当着你的面夸别的异性，你会？",dimension:"包容度",options:[{text:"自信地一起聊，没什么大不了",dimension:"包容度",score:95},{text:"表面不在意但心里不舒服",dimension:"包容度",score:65},{text:"明显不高兴",dimension:"包容度",score:40},{text:"质问TA是不是喜欢别人",dimension:"包容度",score:15}]},
+        {id:61,question:"伴侣打游戏/追剧忘了回你消息，你会？",dimension:"包容度",options:[{text:"理解TA可能沉浸在其中",dimension:"包容度",score:95},{text:"有点不开心但不发作",dimension:"包容度",score:65},{text:"发消息抱怨TA不理你",dimension:"包容度",score:40},{text:"打电话质问TA",dimension:"包容度",score:15}]},
+        {id:62,question:"你能容忍伴侣经常迟到吗？",dimension:"包容度",options:[{text:"理解TA可能时间观念不同",dimension:"包容度",score:95},{text:"迟到15分钟内可以接受",dimension:"包容度",score:65},{text:"迟到5分钟就受不了",dimension:"包容度",score:40},{text:"迟到一次就发脾气",dimension:"包容度",score:15}]},
+        {id:63,question:"伴侣当众说了一个冷笑话让你很尴尬，你会？",dimension:"包容度",options:[{text:"配合TA一起笑，给TA台阶下",dimension:"包容度",score:95},{text:"尴尬地笑笑",dimension:"包容度",score:65},{text:"面露不悦",dimension:"包容度",score:40},{text:"当场说「你能不能别这样」",dimension:"包容度",score:15}]},
+        {id:64,question:"你和伴侣的生活方式完全不一样，你会？",dimension:"包容度",options:[{text:"互相尊重，各自保留空间",dimension:"包容度",score:95},{text:"试着找共同点",dimension:"包容度",score:65},{text:"觉得合不来",dimension:"包容度",score:40},{text:"要求对方改变来适应你",dimension:"包容度",score:15}]},
+        {id:65,question:"对方的家庭关系很复杂，你会？",dimension:"包容度",options:[{text:"理解并支持TA面对家庭问题",dimension:"包容度",score:95},{text:"会担心但愿意一起面对",dimension:"包容度",score:65},{text:"觉得是个很大的负担",dimension:"包容度",score:40},{text:"直接分手，不想惹麻烦",dimension:"包容度",score:15}]},
+        {id:66,question:"伴侣的饮食习惯和你完全不同，你会？",dimension:"包容度",options:[{text:"各吃各的也很开心",dimension:"包容度",score:95},{text:"尽量迁就对方",dimension:"包容度",score:65},{text:"觉得在一起吃饭很麻烦",dimension:"包容度",score:40},{text:"要求对方吃和你一样的",dimension:"包容度",score:15}]},
+        {id:67,question:"对方在做一件你不擅长的事时比你厉害很多，你会？",dimension:"包容度",options:[{text:"由衷佩服，向TA学习",dimension:"包容度",score:95},{text:"觉得还好",dimension:"包容度",score:65},{text:"有点不服气",dimension:"包容度",score:40},{text:"不想承认TA比你强",dimension:"包容度",score:15}]},
+        {id:68,question:"伴侣说你某个缺点你确实有，你会？",dimension:"包容度",options:[{text:"感谢TA的坦诚，会努力改进",dimension:"包容度",score:95},{text:"承认但觉得TA不该说出来",dimension:"包容度",score:65},{text:"不太高兴",dimension:"包容度",score:40},{text:"反驳说「你也有这个问题」",dimension:"包容度",score:15}]},
+        {id:69,question:"你如何看待恋爱中的小摩擦？",dimension:"包容度",options:[{text:"是磨合的必经之路",dimension:"包容度",score:95},{text:"不可避免但尽量减少",dimension:"包容度",score:65},{text:"能没有就没有",dimension:"包容度",score:40},{text:"小摩擦说明不合适",dimension:"包容度",score:15}]},
+        {id:70,question:"对方做事的方式和你完全不同但结果一样好，你会？",dimension:"包容度",options:[{text:"尊重TA的方法，殊途同归",dimension:"包容度",score:95},{text:"不说什么但心里觉得自己的更好",dimension:"包容度",score:65},{text:"觉得TA的方法不够好",dimension:"包容度",score:40},{text:"要求TA按你的方式做",dimension:"包容度",score:15}]},
+        {id:71,question:"伴侣不小心弄坏了你心爱的东西，你会？",dimension:"包容度",options:[{text:"心疼但不责怪TA，东西可以再买",dimension:"包容度",score:95},{text:"有点难过但不会发脾气",dimension:"包容度",score:65},{text:"明确表达不满",dimension:"包容度",score:40},{text:"大发脾气，觉得TA太不小心了",dimension:"包容度",score:15}]},
+        {id:72,question:"你能接受伴侣有异性闺蜜/哥们吗？",dimension:"包容度",options:[{text:"信任对方，不会干涉",dimension:"包容度",score:95},{text:"有些在意但选择相信",dimension:"包容度",score:65},{text:"不太能接受",dimension:"包容度",score:40},{text:"绝对不行",dimension:"包容度",score:15}]},
+        {id:73,question:"伴侣的一个决定导致了经济损失，你会？",dimension:"包容度",options:[{text:"一起承担后果，不责怪",dimension:"包容度",score:95},{text:"心里不开心但不说",dimension:"包容度",score:65},{text:"会抱怨TA不该这么做",dimension:"包容度",score:40},{text:"大发脾气，说TA不靠谱",dimension:"包容度",score:15}]},
+        {id:74,question:"你如何看待恋爱中的妥协？",dimension:"包容度",options:[{text:"是维持关系的必要智慧",dimension:"包容度",score:95},{text:"偶尔妥协可以接受",dimension:"包容度",score:65},{text:"不太愿意妥协",dimension:"包容度",score:40},{text:"为什么要我妥协",dimension:"包容度",score:15}]},
+        {id:75,question:"伴侣的兴趣爱好你觉得很无聊，你会？",dimension:"包容度",options:[{text:"试着参与，也许会发现乐趣",dimension:"包容度",score:95},{text:"尊重但自己不会参与",dimension:"包容度",score:65},{text:"觉得TA应该找更有意思的爱好",dimension:"包容度",score:40},{text:"直接说「你的爱好好无聊」",dimension:"包容度",score:15}]},
+        {id:76,question:"对方不小心翻看了你的手机，你会？",dimension:"包容度",options:[{text:"不太在意，跟TA说随便看",dimension:"包容度",score:95},{text:"有些不开心但算了",dimension:"包容度",score:65},{text:"明确告诉TA这不合适",dimension:"包容度",score:40},{text:"非常生气，觉得被侵犯了",dimension:"包容度",score:15}]},
+        {id:77,question:"恋爱中最能体现包容力的是什么？",dimension:"包容度",options:[{text:"在对方最不好的时候仍然选择爱TA",dimension:"包容度",score:95},{text:"能够在吵架后主动和好",dimension:"包容度",score:65},{text:"不会因为小事发脾气",dimension:"包容度",score:40},{text:"不提过去的错误",dimension:"包容度",score:15}]},
+        {id:78,question:"伴侣的家庭观念和你差异很大，你会？",dimension:"包容度",options:[{text:"找到适合两个人的相处模式",dimension:"包容度",score:95},{text:"试着适应对方的家庭观念",dimension:"包容度",score:65},{text:"觉得很困扰",dimension:"包容度",score:40},{text:"要求对方按你的方式来",dimension:"包容度",score:15}]},
+        {id:79,question:"对方的学历/收入不如你，你会？",dimension:"包容度",options:[{text:"完全不在意这些",dimension:"包容度",score:95},{text:"有些在意但不影响感情",dimension:"包容度",score:65},{text:"会在意但不说",dimension:"包容度",score:40},{text:"觉得不匹配很难在一起",dimension:"包容度",score:15}]},
+        {id:80,question:"伴侣突然改变了一个你喜欢的习惯，你会？",dimension:"包容度",options:[{text:"尊重TA的选择，人是会变的",dimension:"包容度",score:95},{text:"有点遗憾但不强求",dimension:"包容度",score:65},{text:"希望TA能改回来",dimension:"包容度",score:40},{text:"觉得TA变了，不再是你认识的人",dimension:"包容度",score:15}]},
+        {id:81,question:"你的伴侣和异性朋友单独出去吃饭，你会？",dimension:"安全感",options:[{text:"完全信任，祝TA玩得开心",dimension:"安全感",score:95},{text:"表面说没关系，心里有点在意",dimension:"安全感",score:65},{text:"明确表达自己的不舒服",dimension:"安全感",score:40},{text:"要求对方详细汇报行程",dimension:"安全感",score:15}]},
+        {id:82,question:"伴侣在你面前夸赞其他异性，你会？",dimension:"安全感",options:[{text:"自信地参与讨论",dimension:"安全感",score:95},{text:"表面不在乎，内心有点在意",dimension:"安全感",score:65},{text:"明显表示不满",dimension:"安全感",score:40},{text:"质问对方是不是喜欢别人",dimension:"安全感",score:15}]},
+        {id:83,question:"对方长时间不回消息，你会？",dimension:"安全感",options:[{text:"相信对方在忙，耐心等待",dimension:"安全感",score:95},{text:"有点焦虑但控制自己不连发消息",dimension:"安全感",score:65},{text:"连发好几条消息催促",dimension:"安全感",score:40},{text:"开始胡思乱想TA是不是不爱我了",dimension:"安全感",score:15}]},
+        {id:84,question:"恋爱中遇到优秀的异性追求者，你会？",dimension:"安全感",options:[{text:"坚定拒绝，表明自己已有伴侣",dimension:"安全感",score:95},{text:"礼貌拒绝，不告诉伴侣",dimension:"安全感",score:65},{text:"有点心动但纠结要不要回应",dimension:"安全感",score:40},{text:"先聊聊看，说不定更合适",dimension:"安全感",score:15}]},
+        {id:85,question:"伴侣的前任联系TA，你会？",dimension:"安全感",options:[{text:"信任伴侣，不干涉",dimension:"安全感",score:95},{text:"心里不安但选择不说",dimension:"安全感",score:65},{text:"要求对方不许回复",dimension:"安全感",score:40},{text:"查看对方手机确认情况",dimension:"安全感",score:15}]},
+        {id:86,question:"伴侣和朋友们出去玩没有叫你，你会？",dimension:"安全感",options:[{text:"理解TA也需要自己的社交空间",dimension:"安全感",score:95},{text:"有点失落但不表现",dimension:"安全感",score:65},{text:"问TA为什么不带你",dimension:"安全感",score:40},{text:"觉得TA在外面有什么事瞒着你",dimension:"安全感",score:15}]},
+        {id:87,question:"你如何看待伴侣的社交账号密码？",dimension:"安全感",options:[{text:"不需要知道，信任就够了",dimension:"安全感",score:95},{text:"偶尔想知道但不会要求",dimension:"安全感",score:65},{text:"希望TA能告诉你",dimension:"安全感",score:40},{text:"要求TA把所有密码都给你",dimension:"安全感",score:15}]},
+        {id:88,question:"伴侣说「我需要一些个人空间」，你会？",dimension:"安全感",options:[{text:"尊重TA的需求，每个人都有自己的边界",dimension:"安全感",score:95},{text:"理解但有点受伤",dimension:"安全感",score:65},{text:"不太开心，觉得被推开",dimension:"安全感",score:40},{text:"觉得TA是不是不想跟你在一起了",dimension:"安全感",score:15}]},
+        {id:89,question:"你们异地恋，你会？",dimension:"安全感",options:[{text:"相信感情经得起距离的考验",dimension:"安全感",score:95},{text:"有些担心但选择坚持",dimension:"安全感",score:65},{text:"经常感到焦虑和不安",dimension:"安全感",score:40},{text:"觉得异地恋迟早会分手",dimension:"安全感",score:15}]},
+        {id:90,question:"伴侣的社交媒体上有很多异性点赞评论，你会？",dimension:"安全感",options:[{text:"不在意，TA有魅力是好事",dimension:"安全感",score:95},{text:"看了会有点不舒服",dimension:"安全感",score:65},{text:"要求TA删掉或屏蔽",dimension:"安全感",score:40},{text:"经常翻看TA的社交互动记录",dimension:"安全感",score:15}]},
+        {id:91,question:"你觉得自己在恋爱中的安全感来自哪里？",dimension:"安全感",options:[{text:"来自内心对自己的认可",dimension:"安全感",score:95},{text:"来自伴侣的承诺和行动",dimension:"安全感",score:65},{text:"来自对伴侣行踪的了解",dimension:"安全感",score:40},{text:"来自完全掌控关系的主动权",dimension:"安全感",score:15}]},
+        {id:92,question:"伴侣曾经被很多人追求过，你会？",dimension:"安全感",options:[{text:"很骄傲，TA选择了你就好",dimension:"安全感",score:95},{text:"偶尔会担心TA会不会遇到更好的",dimension:"安全感",score:65},{text:"很不安，觉得随时可能被替代",dimension:"安全感",score:40},{text:"质问TA为什么以前有那么多人追",dimension:"安全感",score:15}]},
+        {id:93,question:"伴侣晚上出去应酬没提前说，你会？",dimension:"安全感",options:[{text:"没关系，TA有分寸",dimension:"安全感",score:95},{text:"心里有些担心",dimension:"安全感",score:65},{text:"打电话问TA在哪里",dimension:"安全感",score:40},{text:"每隔10分钟查一次岗",dimension:"安全感",score:15}]},
+        {id:94,question:"你如何看待伴侣保留前任的联系方式？",dimension:"安全感",options:[{text:"不在意，那只是过去",dimension:"安全感",score:95},{text:"心里有点介意但不会说",dimension:"安全感",score:65},{text:"要求TA删掉",dimension:"安全感",score:40},{text:"不删就分手",dimension:"安全感",score:15}]},
+        {id:95,question:"伴侣因为工作需要和异性频繁接触，你会？",dimension:"安全感",options:[{text:"完全理解，工作需要",dimension:"安全感",score:95},{text:"稍微有些在意",dimension:"安全感",score:65},{text:"要求TA尽量减少接触",dimension:"安全感",score:40},{text:"经常质问TA和那个同事的关系",dimension:"安全感",score:15}]},
+        {id:96,question:"你独处时能安心吗？",dimension:"安全感",options:[{text:"很享受独处时光",dimension:"安全感",score:95},{text:"可以但更想有人陪",dimension:"安全感",score:65},{text:"一个人时容易胡思乱想",dimension:"安全感",score:40},{text:"非常害怕一个人",dimension:"安全感",score:15}]},
+        {id:97,question:"伴侣说了「我们需要聊聊」，你的第一反应是？",dimension:"安全感",options:[{text:"平静地准备听听TA想说什么",dimension:"安全感",score:95},{text:"有点紧张但往好的方面想",dimension:"安全感",score:65},{text:"心一沉，觉得大事不好",dimension:"安全感",score:40},{text:"立刻想是不是TA要分手",dimension:"安全感",score:15}]},
+        {id:98,question:"你觉得承诺在恋爱中重要吗？",dimension:"安全感",options:[{text:"重要但更看重日常行动",dimension:"安全感",score:95},{text:"非常重要，说到就要做到",dimension:"安全感",score:65},{text:"不完全相信承诺",dimension:"安全感",score:40},{text:"觉得承诺都是空话",dimension:"安全感",score:15}]},
+        {id:99,question:"伴侣去参加同学聚会，你会？",dimension:"安全感",options:[{text:"祝TA玩得开心",dimension:"安全感",score:95},{text:"让TA早点回来",dimension:"安全感",score:65},{text:"不情愿但还是让TA去了",dimension:"安全感",score:40},{text:"不让TA去",dimension:"安全感",score:15}]},
+        {id:100,question:"你如何看待伴侣有自己的密码和隐私？",dimension:"安全感",options:[{text:"完全尊重，每个人都有隐私空间",dimension:"安全感",score:95},{text:"可以接受但希望不要有秘密",dimension:"安全感",score:65},{text:"希望所有事情都公开",dimension:"安全感",score:40},{text:"应该没有任何秘密",dimension:"安全感",score:15}]},
+        {id:101,question:"伴侣出差几天联系不太上，你会？",dimension:"安全感",options:[{text:"相信TA只是工作太忙",dimension:"安全感",score:95},{text:"有些焦虑但尽量克制",dimension:"安全感",score:65},{text:"不停地发消息打电话",dimension:"安全感",score:40},{text:"要求TA每小时汇报一次",dimension:"安全感",score:15}]},
+        {id:102,question:"你曾因为安全感不足做出过什么？",dimension:"安全感",options:[{text:"从未因此做出过激行为",dimension:"安全感",score:95},{text:"偶尔会翻看TA的社交动态",dimension:"安全感",score:65},{text:"经常查TA的手机",dimension:"安全感",score:40},{text:"做过跟踪或定位对方的事",dimension:"安全感",score:15}]},
+        {id:103,question:"伴侣的异性朋友帮了TA一个大忙，你会？",dimension:"安全感",options:[{text:"感谢那个朋友的帮助",dimension:"安全感",score:95},{text:"表面感谢但心里有点酸",dimension:"安全感",score:65},{text:"问TA为什么让异性帮忙",dimension:"安全感",score:40},{text:"发脾气说「你怎么不找我」",dimension:"安全感",score:15}]},
+        {id:104,question:"恋爱中你最害怕什么？",dimension:"安全感",options:[{text:"没有什么特别害怕的",dimension:"安全感",score:95},{text:"害怕失去对方",dimension:"安全感",score:65},{text:"害怕被背叛",dimension:"安全感",score:40},{text:"害怕对方爱上别人",dimension:"安全感",score:15}]},
+        {id:105,question:"伴侣换了新发型/新风格你觉得不好看，你会？",dimension:"安全感",options:[{text:"支持TA的改变，自信不会因此减少",dimension:"安全感",score:95},{text:"有些不适应但不多说",dimension:"安全感",score:65},{text:"担心TA是不是为了别人改变",dimension:"安全感",score:40},{text:"觉得TA变了心",dimension:"安全感",score:15}]},
+        {id:106,question:"你如何看待恋爱中的边界感？",dimension:"安全感",options:[{text:"健康的边界是信任的基础",dimension:"安全感",score:95},{text:"有边界感但不要太多",dimension:"安全感",score:65},{text:"越没有边界越亲密",dimension:"安全感",score:40},{text:"不需要边界，真爱就该毫无保留",dimension:"安全感",score:15}]},
+        {id:107,question:"伴侣的前任突然出现在你们的社交圈里，你会？",dimension:"安全感",options:[{text:"坦然面对，不影响你的心情",dimension:"安全感",score:95},{text:"有些不自在但不表现",dimension:"安全感",score:65},{text:"尽量避免接触",dimension:"安全感",score:40},{text:"明确要求伴侣断绝来往",dimension:"安全感",score:15}]},
+        {id:108,question:"你觉得信任是建立在什么基础上的？",dimension:"安全感",options:[{text:"日常行动的一致性和真诚",dimension:"安全感",score:95},{text:"时间的积累和考验",dimension:"安全感",score:65},{text:"完全透明的信息共享",dimension:"安全感",score:40},{text:"控制和确认",dimension:"安全感",score:15}]},
+        {id:109,question:"伴侣说「你不用什么都告诉我」，你会？",dimension:"安全感",options:[{text:"理解，有些事确实不需要分享",dimension:"安全感",score:95},{text:"有些在意但接受了",dimension:"安全感",score:65},{text:"觉得TA在隐瞒什么",dimension:"安全感",score:40},{text:"追问TA到底有什么不能说的",dimension:"安全感",score:15}]},
+        {id:110,question:"你是否经常查看伴侣的手机或社交媒体？",dimension:"安全感",options:[{text:"从不，信任不需要验证",dimension:"安全感",score:95},{text:"偶尔会看但不频繁",dimension:"安全感",score:65},{text:"经常忍不住要看",dimension:"安全感",score:40},{text:"每天都会查看",dimension:"安全感",score:15}]},
+        {id:111,question:"伴侣和你讨论未来的不确定性，你会？",dimension:"安全感",options:[{text:"一起面对，不确定也是生活的一部分",dimension:"安全感",score:95},{text:"有些焦虑但能接受",dimension:"安全感",score:65},{text:"很害怕，需要确定的承诺",dimension:"安全感",score:40},{text:"觉得TA对这段感情不坚定",dimension:"安全感",score:15}]},
+        {id:112,question:"你的伴侣有很亲密的同性好友，你会？",dimension:"安全感",options:[{text:"很支持，朋友很重要",dimension:"安全感",score:95},{text:"不觉得有什么问题",dimension:"安全感",score:65},{text:"会有点被冷落的感觉",dimension:"安全感",score:40},{text:"觉得TA和朋友在一起的时间比你多",dimension:"安全感",score:15}]},
+        {id:113,question:"恋爱中你如何处理自己的不安全感？",dimension:"安全感",options:[{text:"通过自我成长来提升自信",dimension:"安全感",score:95},{text:"跟伴侣沟通，一起解决",dimension:"安全感",score:65},{text:"通过更多地了解对方行踪来消除",dimension:"安全感",score:40},{text:"要求对方做更多的承诺和保证",dimension:"安全感",score:15}]},
+        {id:114,question:"伴侣突然对你冷淡了一点，你会？",dimension:"安全感",options:[{text:"给TA空间，过几天就好了",dimension:"安全感",score:95},{text:"表面不说但心里在想",dimension:"安全感",score:65},{text:"直接问TA怎么了",dimension:"安全感",score:40},{text:"翻来覆去想自己做错了什么",dimension:"安全感",score:15}]},
+        {id:115,question:"你觉得安全感应该来自自己还是对方？",dimension:"安全感",options:[{text:"主要来自自己，对方是补充",dimension:"安全感",score:95},{text:"两者都需要",dimension:"安全感",score:65},{text:"主要来自对方的行动",dimension:"安全感",score:40},{text:"完全来自对方的表现",dimension:"安全感",score:15}]},
+        {id:116,question:"伴侣在TA的朋友面前提起你时，你希望TA怎么说？",dimension:"安全感",options:[{text:"怎样说都行，我相信TA对我的感情",dimension:"安全感",score:95},{text:"希望TA提到我们的甜蜜",dimension:"安全感",score:65},{text:"希望TA很自豪地说出我的存在",dimension:"安全感",score:40},{text:"希望TA说我们是天造地设的一对",dimension:"安全感",score:15}]},
+        {id:117,question:"你是否担心伴侣会被别人抢走？",dimension:"安全感",options:[{text:"不担心，好的感情不需要担心",dimension:"安全感",score:95},{text:"偶尔会想但不会执着",dimension:"安全感",score:65},{text:"经常会担心",dimension:"安全感",score:40},{text:"非常害怕，时刻提防",dimension:"安全感",score:15}]},
+        {id:118,question:"你如何处理恋爱中的嫉妒情绪？",dimension:"安全感",options:[{text:"承认感受，然后理性分析",dimension:"安全感",score:95},{text:"试着压下去但有时候控制不住",dimension:"安全感",score:65},{text:"会表达出来让对方知道",dimension:"安全感",score:40},{text:"任由嫉妒主导行为",dimension:"安全感",score:15}]},
+        {id:119,question:"伴侣说「我们要有自己的生活」，你会？",dimension:"安全感",options:[{text:"非常赞同，独立的人更值得爱",dimension:"安全感",score:95},{text:"理解但希望不要太独立",dimension:"安全感",score:65},{text:"不太舒服，觉得TA想疏远",dimension:"安全感",score:40},{text:"觉得TA不够爱你",dimension:"安全感",score:15}]},
+        {id:120,question:"你对异地恋的信心有多大？",dimension:"安全感",options:[{text:"有信心，感情不分距离",dimension:"安全感",score:95},{text:"有一定信心但需要经常联系",dimension:"安全感",score:65},{text:"没什么信心",dimension:"安全感",score:40},{text:"认为异地恋不可能成功",dimension:"安全感",score:15}]},
+        {id:121,question:"你如何看待恋爱中的承诺？",dimension:"责任感",options:[{text:"说到做到，从不食言",dimension:"责任感",score:95},{text:"尽量做到，但有时候会忘记",dimension:"责任感",score:65},{text:"随口说说，做不到也没关系",dimension:"责任感",score:40},{text:"不喜欢做承诺，感觉被束缚",dimension:"责任感",score:15}]},
+        {id:122,question:"你答应了伴侣的事情但临时有事去不了，你会？",dimension:"责任感",options:[{text:"提前告知并真诚道歉，补偿对方",dimension:"责任感",score:95},{text:"临时通知，让对方自己安排",dimension:"责任感",score:65},{text:"直接不去，也不解释",dimension:"责任感",score:40},{text:"装作忘了",dimension:"责任感",score:15}]},
+        {id:123,question:"恋爱中的经济问题，你会？",dimension:"责任感",options:[{text:"主动承担自己应负的部分",dimension:"责任感",score:95},{text:"AA制，各付各的",dimension:"责任感",score:65},{text:"让对方多承担一些",dimension:"责任感",score:40},{text:"花对方的钱心安理得",dimension:"责任感",score:15}]},
+        {id:124,question:"你会如何平衡恋爱和工作？",dimension:"责任感",options:[{text:"合理安排时间，两边都照顾好",dimension:"责任感",score:95},{text:"以工作为主，恋爱顺其自然",dimension:"责任感",score:65},{text:"恋爱来了就全心投入工作不管了",dimension:"责任感",score:40},{text:"心情好最重要，管那么多干嘛",dimension:"责任感",score:15}]},
+        {id:125,question:"你会主动规划和伴侣的未来吗？",dimension:"责任感",options:[{text:"经常一起讨论未来计划",dimension:"责任感",score:95},{text:"偶尔会想到，但不会主动提",dimension:"责任感",score:65},{text:"走一步看一步",dimension:"责任感",score:40},{text:"从不想那么远的事",dimension:"责任感",score:15}]},
+        {id:126,question:"伴侣生病了需要照顾，你会？",dimension:"责任感",options:[{text:"请假陪在TA身边照顾",dimension:"责任感",score:95},{text:"下班后去照顾TA",dimension:"责任感",score:65},{text:"让TA自己去医院",dimension:"责任感",score:40},{text:"说「多喝热水就好了」",dimension:"责任感",score:15}]},
+        {id:127,question:"你如何看待恋爱中的家务分工？",dimension:"责任感",options:[{text:"主动分担，不让一个人承担",dimension:"责任感",score:95},{text:"商量好分工，各自负责",dimension:"责任感",score:65},{text:"希望对方多做一点",dimension:"责任感",score:40},{text:"觉得家务不应该是自己的事",dimension:"责任感",score:15}]},
+        {id:128,question:"恋爱中遇到了很大的困难，你会？",dimension:"责任感",options:[{text:"和伴侣一起面对，绝不退缩",dimension:"责任感",score:95},{text:"试着解决但不确定能不能行",dimension:"责任感",score:65},{text:"会考虑放弃",dimension:"责任感",score:40},{text:"觉得困难说明不合适",dimension:"责任感",score:15}]},
+        {id:129,question:"你对自己的承诺履行率大概是多少？",dimension:"责任感",options:[{text:"90%以上，很少食言",dimension:"责任感",score:95},{text:"70%左右",dimension:"责任感",score:65},{text:"50%左右",dimension:"责任感",score:40},{text:"经常做不到自己说的",dimension:"责任感",score:15}]},
+        {id:130,question:"伴侣的家人需要帮忙，你会？",dimension:"责任感",options:[{text:"主动帮忙，当作自己的家人",dimension:"责任感",score:95},{text:"配合帮忙",dimension:"责任感",score:65},{text:"不太情愿但还是会帮",dimension:"责任感",score:40},{text:"觉得这不是自己的责任",dimension:"责任感",score:15}]},
+        {id:131,question:"你如何看待恋爱中的经济规划？",dimension:"责任感",options:[{text:"会一起做预算和规划",dimension:"责任感",score:95},{text:"有大致的概念",dimension:"责任感",score:65},{text:"不太在意这些",dimension:"责任感",score:40},{text:"觉得谈钱伤感情",dimension:"责任感",score:15}]},
+        {id:132,question:"你的伴侣犯了一个很大的错误，你会？",dimension:"责任感",options:[{text:"一起面对后果，帮TA承担",dimension:"责任感",score:95},{text:"支持TA但让TA自己解决",dimension:"责任感",score:65},{text:"觉得TA应该自己承担所有后果",dimension:"责任感",score:40},{text:"觉得这是TA自己的事",dimension:"责任感",score:15}]},
+        {id:133,question:"你对恋爱中的时间管理有什么看法？",dimension:"责任感",options:[{text:"会合理安排约会和各自的时间",dimension:"责任感",score:95},{text:"约会重要就放下其他事",dimension:"责任感",score:65},{text:"看心情安排",dimension:"责任感",score:40},{text:"从不提前安排，临时决定",dimension:"责任感",score:15}]},
+        {id:134,question:"你会因为伴侣而改变自己不好的习惯吗？",dimension:"责任感",options:[{text:"会，为了这段感情愿意成长",dimension:"责任感",score:95},{text:"如果确实不好会试着改",dimension:"责任感",score:65},{text:"不太愿意改",dimension:"责任感",score:40},{text:"觉得对方应该接受真实的我",dimension:"责任感",score:15}]},
+        {id:135,question:"你们的关系出现了裂痕，你会？",dimension:"责任感",options:[{text:"主动修复，找专业帮助也可以",dimension:"责任感",score:95},{text:"试着沟通看能不能解决",dimension:"责任感",score:65},{text:"等对方来解决",dimension:"责任感",score:40},{text:"觉得裂痕出现了就回不去了",dimension:"责任感",score:15}]},
+        {id:136,question:"伴侣的工作出了问题很焦虑，你会？",dimension:"责任感",options:[{text:"帮TA分析问题，陪TA一起度过",dimension:"责任感",score:95},{text:"安慰TA，给TA鼓励",dimension:"责任感",score:65},{text:"说「工作的事你自己想办法」",dimension:"责任感",score:40},{text:"觉得TA工作能力不行",dimension:"责任感",score:15}]},
+        {id:137,question:"你觉得自己在恋爱中是一个负责任的人吗？",dimension:"责任感",options:[{text:"是的，我对自己的每段感情都很负责",dimension:"责任感",score:95},{text:"大部分时候是",dimension:"责任感",score:65},{text:"有时候不太负责任",dimension:"责任感",score:40},{text:"不太在意这个",dimension:"责任感",score:15}]},
+        {id:138,question:"你会主动学习如何经营一段感情吗？",dimension:"责任感",options:[{text:"会看书、学习，不断提升自己",dimension:"责任感",score:95},{text:"偶尔看看相关的文章",dimension:"责任感",score:65},{text:"不太会主动学",dimension:"责任感",score:40},{text:"觉得感情不需要学",dimension:"责任感",score:15}]},
+        {id:139,question:"你答应了和伴侣一起去见家长但临时不想去了，你会？",dimension:"责任感",options:[{text:"即使不太想去也会去，说到做到",dimension:"责任感",score:95},{text:"勉强去但全程不太开心",dimension:"责任感",score:65},{text:"找借口不去",dimension:"责任感",score:40},{text:"直接说不想去",dimension:"责任感",score:15}]},
+        {id:140,question:"你如何看待恋爱中的成长责任？",dimension:"责任感",options:[{text:"两个人都应该为了关系变得更好",dimension:"责任感",score:95},{text:"有人引导就会成长",dimension:"责任感",score:65},{text:"觉得自己已经够好了",dimension:"责任感",score:40},{text:"成长是个人的事，不应该为了恋爱改变",dimension:"责任感",score:15}]},
+        {id:141,question:"伴侣说TA存了一些钱想一起买房，你会？",dimension:"责任感",options:[{text:"一起讨论计划，自己也努力存钱",dimension:"责任感",score:95},{text:"觉得有道理但没有实际行动",dimension:"责任感",score:65},{text:"觉得压力很大",dimension:"责任感",score:40},{text:"说「以后再说吧」",dimension:"责任感",score:15}]},
+        {id:142,question:"你是否会记住伴侣的重要日期和喜好？",dimension:"责任感",options:[{text:"都会记住，用心准备",dimension:"责任感",score:95},{text:"重要的会记住",dimension:"责任感",score:65},{text:"大概记得但经常忘",dimension:"责任感",score:40},{text:"从不在意这些",dimension:"责任感",score:15}]},
+        {id:143,question:"恋爱中遇到诱惑，你会？",dimension:"责任感",options:[{text:"坚守底线，不会背叛",dimension:"责任感",score:95},{text:"会纠结但最终会拒绝",dimension:"责任感",score:65},{text:"不确定能不能抵挡",dimension:"责任感",score:40},{text:"觉得有好的选择为什么不试试",dimension:"责任感",score:15}]},
+        {id:144,question:"你觉得自己对恋爱最负责的行为是什么？",dimension:"责任感",options:[{text:"忠诚和持续的投入",dimension:"责任感",score:95},{text:"给予承诺",dimension:"责任感",score:65},{text:"提供经济支持",dimension:"责任感",score:40},{text:"不让对方担心",dimension:"责任感",score:15}]},
+        {id:145,question:"伴侣因为你的原因受到了委屈，你会？",dimension:"责任感",options:[{text:"主动道歉并补偿TA",dimension:"责任感",score:95},{text:"说「对不起」然后想办法弥补",dimension:"责任感",score:65},{text:"觉得又不是故意的",dimension:"责任感",score:40},{text:"觉得TA太敏感了",dimension:"责任感",score:15}]},
+        {id:146,question:"你如何看待恋爱中的坦诚？",dimension:"责任感",options:[{text:"是感情的基石，有什么说什么",dimension:"责任感",score:95},{text:"重要的事会坦诚",dimension:"责任感",score:65},{text:"有些事可以说有些不能说",dimension:"责任感",score:40},{text:"觉得善意的隐瞒也是一种爱",dimension:"责任感",score:15}]},
+        {id:147,question:"你的伴侣想和你一起养宠物，你会？",dimension:"责任感",options:[{text:"一起决定，做好长期照顾的准备",dimension:"责任感",score:95},{text:"可以试试但不确定能坚持多久",dimension:"责任感",score:65},{text:"觉得太麻烦了",dimension:"责任感",score:40},{text:"直接拒绝",dimension:"责任感",score:15}]},
+        {id:148,question:"你如何处理恋爱中自己的情绪问题？",dimension:"责任感",options:[{text:"自己消化，不让负面情绪影响对方",dimension:"责任感",score:95},{text:"偶尔会让对方分担",dimension:"责任感",score:65},{text:"经常让对方承受你的情绪",dimension:"责任感",score:40},{text:"不管不顾，发泄完就好",dimension:"责任感",score:15}]},
+        {id:149,question:"伴侣的事业需要你做出牺牲，你会？",dimension:"责任感",options:[{text:"愿意为了共同的未来做出调整",dimension:"责任感",score:95},{text:"看情况而定",dimension:"责任感",score:65},{text:"不太愿意牺牲自己的利益",dimension:"责任感",score:40},{text:"绝对不会",dimension:"责任感",score:15}]},
+        {id:150,question:"你对自己的恋爱记录诚实吗？",dimension:"责任感",options:[{text:"完全坦诚，过去的经历也是自己",dimension:"责任感",score:95},{text:"大致说说",dimension:"责任感",score:65},{text:"有些事会选择不说",dimension:"责任感",score:40},{text:"会美化自己的过去",dimension:"责任感",score:15}]},
+        {id:151,question:"你会定期和伴侣讨论关系的状态吗？",dimension:"责任感",options:[{text:"会定期沟通，了解彼此的感受",dimension:"责任感",score:95},{text:"偶尔会聊聊",dimension:"责任感",score:65},{text:"很少主动讨论",dimension:"责任感",score:40},{text:"觉得没必要，不吵架就行",dimension:"责任感",score:15}]},
+        {id:152,question:"如果你觉得感情变淡了，你会？",dimension:"责任感",options:[{text:"主动想办法为感情注入新的活力",dimension:"责任感",score:95},{text:"等一看看会不会好起来",dimension:"责任感",score:65},{text:"顺其自然",dimension:"责任感",score:40},{text:"觉得没感觉了就分手",dimension:"责任感",score:15}]},
+        {id:153,question:"你如何看待恋爱中的分工与合作？",dimension:"责任感",options:[{text:"像团队一样分工合作，各尽所能",dimension:"责任感",score:95},{text:"大体上公平就好",dimension:"责任感",score:65},{text:"不太在意分工",dimension:"责任感",score:40},{text:"希望对方多承担一些",dimension:"责任感",score:15}]},
+        {id:154,question:"伴侣因为忙忽略了你，你会？",dimension:"责任感",options:[{text:"理解TA的辛苦，自己找事做",dimension:"责任感",score:95},{text:"有些不满但能理解",dimension:"责任感",score:65},{text:"会抱怨TA不重视你",dimension:"责任感",score:40},{text:"发脾气说TA不在乎这段感情",dimension:"责任感",score:15}]},
+        {id:155,question:"你愿意为伴侣的家人付出吗？",dimension:"责任感",options:[{text:"愿意，对方的家人也是我的家人",dimension:"责任感",score:95},{text:"看情况而定",dimension:"责任感",score:65},{text:"不太愿意",dimension:"责任感",score:40},{text:"觉得那不是我的事",dimension:"责任感",score:15}]},
+        {id:156,question:"你对恋爱中的长期规划有什么看法？",dimension:"责任感",options:[{text:"会一起做3-5年的规划",dimension:"责任感",score:95},{text:"有模糊的方向",dimension:"责任感",score:65},{text:"不太想那么远",dimension:"责任感",score:40},{text:"觉得计划赶不上变化",dimension:"责任感",score:15}]},
+        {id:157,question:"恋爱中你犯了错，你会？",dimension:"责任感",options:[{text:"主动承认错误并改正",dimension:"责任感",score:95},{text:"承认但不一定会改",dimension:"责任感",score:65},{text:"找借口解释",dimension:"责任感",score:40},{text:"把责任推给对方",dimension:"责任感",score:15}]},
+        {id:158,question:"你觉得恋爱中最需要负责任的是什么？",dimension:"责任感",options:[{text:"对对方的感情负责",dimension:"责任感",score:95},{text:"对承诺负责",dimension:"责任感",score:65},{text:"对经济负责",dimension:"责任感",score:40},{text:"对日常相处负责",dimension:"责任感",score:15}]},
+        {id:159,question:"你的伴侣说TA对未来感到迷茫，你会？",dimension:"责任感",options:[{text:"一起面对，帮TA梳理方向",dimension:"责任感",score:95},{text:"安慰TA，给TA时间",dimension:"责任感",score:65},{text:"说「你想清楚了再来找我」",dimension:"责任感",score:40},{text:"觉得TA不够成熟",dimension:"责任感",score:15}]},
+        {id:160,question:"你认为恋爱中的责任感和个人自由矛盾吗？",dimension:"责任感",options:[{text:"不矛盾，负责任的人也有自由",dimension:"责任感",score:95},{text:"有些矛盾但可以平衡",dimension:"责任感",score:65},{text:"矛盾，责任会限制自由",dimension:"责任感",score:40},{text:"完全矛盾，不想被责任束缚",dimension:"责任感",score:15}]},
+        {id:161,question:"看到喜欢的人，你会？",dimension:"主动性",options:[{text:"主动搭讪，找机会认识",dimension:"主动性",score:95},{text:"制造偶遇，但不直接表白",dimension:"主动性",score:65},{text:"默默关注，等待时机",dimension:"主动性",score:40},{text:"远远看着就好，不敢靠近",dimension:"主动性",score:15}]},
+        {id:162,question:"恋爱中你会主动制造浪漫吗？",dimension:"主动性",options:[{text:"经常主动策划惊喜和浪漫约会",dimension:"主动性",score:95},{text:"偶尔会，看心情",dimension:"主动性",score:65},{text:"很少，觉得没必要",dimension:"主动性",score:40},{text:"从不，觉得浪漫很假",dimension:"主动性",score:15}]},
+        {id:163,question:"伴侣的梦想和你的计划有冲突，你会？",dimension:"主动性",options:[{text:"主动讨论，找到双方都能接受的方案",dimension:"主动性",score:95},{text:"等对方来找你商量",dimension:"主动性",score:65},{text:"以自己的计划为主",dimension:"主动性",score:40},{text:"觉得不合适就直接放弃",dimension:"主动性",score:15}]},
+        {id:164,question:"你多久会主动联系伴侣一次？",dimension:"主动性",options:[{text:"每天都会主动找话题聊",dimension:"主动性",score:95},{text:"想起来就联系",dimension:"主动性",score:65},{text:"很少主动联系",dimension:"主动性",score:40},{text:"几乎不主动联系",dimension:"主动性",score:15}]},
+        {id:165,question:"伴侣做了让你不开心的事，你会？",dimension:"主动性",options:[{text:"主动说清楚自己的感受",dimension:"主动性",score:95},{text:"暗示对方，等TA自己发现",dimension:"主动性",score:65},{text:"生闷气但不说为什么",dimension:"主动性",score:40},{text:"用冷暴力表达不满",dimension:"主动性",score:15}]},
+        {id:166,question:"你想要改善恋爱中的某个问题，你会？",dimension:"主动性",options:[{text:"主动提出并一起讨论解决方案",dimension:"主动性",score:95},{text:"等一个合适的机会再说",dimension:"主动性",score:65},{text:"希望对方先发现问题",dimension:"主动性",score:40},{text:"祈祷问题自己消失",dimension:"主动性",score:15}]},
+        {id:167,question:"你会主动了解伴侣的兴趣爱好吗？",dimension:"主动性",options:[{text:"很乐意参与TA的世界",dimension:"主动性",score:95},{text:"偶尔会了解一下",dimension:"主动性",score:65},{text:"不太感兴趣",dimension:"主动性",score:40},{text:"觉得各玩各的就好",dimension:"主动性",score:15}]},
+        {id:168,question:"你想和伴侣一起去旅行，你会？",dimension:"主动性",options:[{text:"主动策划行程和预订",dimension:"主动性",score:95},{text:"提出想法让对方安排",dimension:"主动性",score:65},{text:"等对方提议",dimension:"主动性",score:40},{text:"觉得旅行太麻烦了",dimension:"主动性",score:15}]},
+        {id:169,question:"伴侣的工作遇到瓶颈，你会？",dimension:"主动性",options:[{text:"主动帮TA想办法找资源",dimension:"主动性",score:95},{text:"安慰TA说「会好的」",dimension:"主动性",score:65},{text:"让TA自己解决",dimension:"主动性",score:40},{text:"说「那就换个工作呗」",dimension:"主动性",score:15}]},
+        {id:170,question:"你主动给伴侣准备过惊喜吗？",dimension:"主动性",options:[{text:"经常准备，看到TA开心就很满足",dimension:"主动性",score:95},{text:"偶尔准备过",dimension:"主动性",score:65},{text:"很少，不知道准备什么",dimension:"主动性",score:40},{text:"从没准备过",dimension:"主动性",score:15}]},
+        {id:171,question:"你发现自己在恋爱中有个缺点，你会？",dimension:"主动性",options:[{text:"主动改正，为这段感情变得更好",dimension:"主动性",score:95},{text:"知道但不太容易改",dimension:"主动性",score:65},{text:"等对方提出来再说",dimension:"主动性",score:40},{text:"觉得自己就这样，爱接受不接受",dimension:"主动性",score:15}]},
+        {id:172,question:"你们之间产生了误会，你会？",dimension:"主动性",options:[{text:"第一时间主动沟通澄清",dimension:"主动性",score:95},{text:"等双方冷静后再说",dimension:"主动性",score:65},{text:"等对方来找你解释",dimension:"主动性",score:40},{text:"让时间来解决一切",dimension:"主动性",score:15}]},
+        {id:173,question:"你会主动带伴侣融入你的朋友圈吗？",dimension:"主动性",options:[{text:"很乐意介绍给所有的朋友",dimension:"主动性",score:95},{text:"会介绍给关系好的朋友",dimension:"主动性",score:65},{text:"不太主动介绍",dimension:"主动性",score:40},{text:"觉得没必要让TA认识我的朋友",dimension:"主动性",score:15}]},
+        {id:174,question:"你觉得自己在恋爱中的主动性如何？",dimension:"主动性",options:[{text:"非常主动，永远在推动关系前进",dimension:"主动性",score:95},{text:"比较主动",dimension:"主动性",score:65},{text:"一般般",dimension:"主动性",score:40},{text:"很被动，总是等对方",dimension:"主动性",score:15}]},
+        {id:175,question:"你想学一项新技能让恋爱更有趣，你会？",dimension:"主动性",options:[{text:"马上报名学习烹饪/舞蹈等",dimension:"主动性",score:95},{text:"想了想但没有行动",dimension:"主动性",score:65},{text:"觉得没必要",dimension:"主动性",score:40},{text:"觉得对方应该来学",dimension:"主动性",score:15}]},
+        {id:176,question:"伴侣心情不好但不告诉你原因，你会？",dimension:"主动性",options:[{text:"用各种方式温柔地引导TA说出来",dimension:"主动性",score:95},{text:"问几句就算了",dimension:"主动性",score:65},{text:"等TA自己说",dimension:"主动性",score:40},{text:"不管了，TA想说的时候自然会说",dimension:"主动性",score:15}]},
+        {id:177,question:"你认为恋爱中最需要主动的是什么？",dimension:"主动性",options:[{text:"主动表达爱意和感谢",dimension:"主动性",score:95},{text:"主动创造美好回忆",dimension:"主动性",score:65},{text:"主动解决问题",dimension:"主动性",score:40},{text:"主动规划未来",dimension:"主动性",score:15}]},
+        {id:178,question:"你想改变恋爱中的一些旧模式，你会？",dimension:"主动性",options:[{text:"主动提出新的相处方式",dimension:"主动性",score:95},{text:"偶尔尝试新东西",dimension:"主动性",score:65},{text:"觉得现在挺好的",dimension:"主动性",score:40},{text:"要求对方先改变",dimension:"主动性",score:15}]},
+        {id:179,question:"伴侣的生日快到了，你会？",dimension:"主动性",options:[{text:"提前一个月开始策划",dimension:"主动性",score:95},{text:"提前一周准备",dimension:"主动性",score:65},{text:"临时买个礼物",dimension:"主动性",score:40},{text:"发个红包就完了",dimension:"主动性",score:15}]},
+        {id:180,question:"你和伴侣冷战了，你会？",dimension:"主动性",options:[{text:"不管谁对谁错，先主动打破僵局",dimension:"主动性",score:95},{text:"等几个小时再找对方",dimension:"主动性",score:65},{text:"等对方先来哄你",dimension:"主动性",score:40},{text:"冷战到底",dimension:"主动性",score:15}]},
+        {id:181,question:"你想和伴侣一起提升自己，你会？",dimension:"主动性",options:[{text:"一起制定成长计划互相督促",dimension:"主动性",score:95},{text:"偶尔一起学习",dimension:"主动性",score:65},{text:"各自努力就好",dimension:"主动性",score:40},{text:"觉得恋爱和成长是两回事",dimension:"主动性",score:15}]},
+        {id:182,question:"你觉得恋爱中表达爱意重要吗？",dimension:"主动性",options:[{text:"非常重要，要经常说出来",dimension:"主动性",score:95},{text:"重要但不用天天说",dimension:"主动性",score:65},{text:"行动比言语更重要",dimension:"主动性",score:40},{text:"说多了就不值钱了",dimension:"主动性",score:15}]},
+        {id:183,question:"伴侣想去一个你没去过的地方，你会？",dimension:"主动性",options:[{text:"很兴奋地一起规划冒险",dimension:"主动性",score:95},{text:"可以去但没什么特别的感觉",dimension:"主动性",score:65},{text:"不太想去新地方",dimension:"主动性",score:40},{text:"觉得太麻烦了",dimension:"主动性",score:15}]},
+        {id:184,question:"你们的关系进入平淡期，你会？",dimension:"主动性",options:[{text:"主动创造新鲜感和惊喜",dimension:"主动性",score:95},{text:"偶尔想办法活跃气氛",dimension:"主动性",score:65},{text:"顺其自然",dimension:"主动性",score:40},{text:"觉得感情本来就会变淡",dimension:"主动性",score:15}]},
+        {id:185,question:"你想和伴侣讨论以后住在哪里，你会？",dimension:"主动性",options:[{text:"主动发起讨论，列出各种方案",dimension:"主动性",score:95},{text:"等对方提这个话题",dimension:"主动性",score:65},{text:"不太想讨论这些",dimension:"主动性",score:40},{text:"说「到时候再说」",dimension:"主动性",score:15}]},
+        {id:186,question:"你发现了一个适合伴侣的工作机会，你会？",dimension:"主动性",options:[{text:"马上分享给TA并帮TA准备",dimension:"主动性",score:95},{text:"发个链接让TA看看",dimension:"主动性",score:65},{text:"想想就算了",dimension:"主动性",score:40},{text:"觉得TA自己会找到的",dimension:"主动性",score:15}]},
+        {id:187,question:"伴侣说「好久没一起出去玩了」，你会？",dimension:"主动性",options:[{text:"立刻安排一个周末出行计划",dimension:"主动性",score:95},{text:"说「好啊，你想去哪」",dimension:"主动性",score:65},{text:"说过段时间再说",dimension:"主动性",score:40},{text:"说「最近太忙了」",dimension:"主动性",score:15}]},
+        {id:188,question:"你想给恋爱生活加点新鲜感，你会？",dimension:"主动性",options:[{text:"尝试新的约会方式或体验",dimension:"主动性",score:95},{text:"偶尔换个吃饭的地方",dimension:"主动性",score:65},{text:"觉得现在这样就好",dimension:"主动性",score:40},{text:"觉得新鲜感不是一个人的事",dimension:"主动性",score:15}]},
+        {id:189,question:"你是否会在日常中主动表达感谢和欣赏？",dimension:"主动性",options:[{text:"经常说「谢谢你」「你真棒」",dimension:"主动性",score:95},{text:"偶尔会说",dimension:"主动性",score:65},{text:"很少说",dimension:"主动性",score:40},{text:"觉得不用说，对方应该知道",dimension:"主动性",score:15}]},
+        {id:190,question:"你想学做伴侣最爱吃的菜，你会？",dimension:"主动性",options:[{text:"马上找菜谱学做",dimension:"主动性",score:95},{text:"想学但一直没时间",dimension:"主动性",score:65},{text:"觉得叫外卖就行",dimension:"主动性",score:40},{text:"觉得做饭不是自己的事",dimension:"主动性",score:15}]},
+        {id:191,question:"你们因为一件小事吵架了，你会？",dimension:"主动性",options:[{text:"先道歉，小事不值得伤感情",dimension:"主动性",score:95},{text:"等气消了再好好说",dimension:"主动性",score:65},{text:"等对方先低头",dimension:"主动性",score:40},{text:"非要争出个对错",dimension:"主动性",score:15}]},
+        {id:192,question:"你想让伴侣感受到你的爱，你通常会？",dimension:"主动性",options:[{text:"用各种方式表达：拥抱、礼物、陪伴",dimension:"主动性",score:95},{text:"通过行动默默表达",dimension:"主动性",score:65},{text:"希望对方自己感受到",dimension:"主动性",score:40},{text:"觉得不需要特别做什么",dimension:"主动性",score:15}]},
+        {id:193,question:"你对恋爱中的主动沟通有什么看法？",dimension:"主动性",options:[{text:"是解决一切问题的关键",dimension:"主动性",score:95},{text:"有必要的时候会沟通",dimension:"主动性",score:65},{text:"不太擅长主动沟通",dimension:"主动性",score:40},{text:"觉得沟通太累了",dimension:"主动性",score:15}]},
+        {id:194,question:"你想一起做一件两个人都没做过的事，你会？",dimension:"主动性",options:[{text:"马上提议并开始准备",dimension:"主动性",score:95},{text:"想想但没行动",dimension:"主动性",score:65},{text:"等一个合适的时机",dimension:"主动性",score:40},{text:"觉得没必要冒险",dimension:"主动性",score:15}]},
+        {id:195,question:"你主动为伴侣做过最浪漫的事是什么？",dimension:"主动性",options:[{text:"精心策划了一场难忘的惊喜",dimension:"主动性",score:95},{text:"准备过一次不错的约会",dimension:"主动性",score:65},{text:"送过一个小礼物",dimension:"主动性",score:40},{text:"好像没有特别浪漫过",dimension:"主动性",score:15}]},
+        {id:196,question:"你觉得恋爱中最应该主动做什么？",dimension:"主动性",options:[{text:"表达爱，让对方每天都知道你爱TA",dimension:"主动性",score:95},{text:"创造共同的美好回忆",dimension:"主动性",score:65},{text:"维护关系的健康发展",dimension:"主动性",score:40},{text:"一起成长进步",dimension:"主动性",score:15}]},
+        {id:197,question:"伴侣的工作压力大，你会？",dimension:"主动性",options:[{text:"主动帮TA分担一些事情",dimension:"主动性",score:95},{text:"安慰TA，给TA减压的建议",dimension:"主动性",score:65},{text:"让TA自己调整",dimension:"主动性",score:40},{text:"说「谁工作不累啊」",dimension:"主动性",score:15}]},
+        {id:198,question:"你想和伴侣一起规划一个长远目标，你会？",dimension:"主动性",options:[{text:"找个周末一起认真讨论未来",dimension:"主动性",score:95},{text:"想到的时候就提一下",dimension:"主动性",score:65},{text:"不太会主动提起",dimension:"主动性",score:40},{text:"觉得走一步看一步就好",dimension:"主动性",score:15}]},
+        {id:199,question:"恋爱中你遇到一个新奇的活动想和伴侣一起做，你会？",dimension:"主动性",options:[{text:"立刻跟TA分享热情并约时间去",dimension:"主动性",score:95},{text:"跟TA提一下看看反应",dimension:"主动性",score:65},{text:"自己先去试试",dimension:"主动性",score:40},{text:"觉得TA可能不会感兴趣就算了",dimension:"主动性",score:15}]},
+        {id:200,question:"回顾你恋爱中的主动性，你觉得？",dimension:"主动性",options:[{text:"我一直都是推动关系前进的人",dimension:"主动性",score:95},{text:"大部分时候比较主动",dimension:"主动性",score:65},{text:"有时候主动有时候被动",dimension:"主动性",score:40},{text:"我基本上都是被动的那个",dimension:"主动性",score:15}]}
+    ];
+
+    /* ===== 状态 ===== */
+    let curIdx=0,selQ=[],ans=[],uInfo={},shuffledOpts={};
+    let radarC=null,trendC=null;
+    const $=id=>document.getElementById(id);
+    const hp=$('homePage'),qp=$('questionPage'),rp=$('resultPage');
+    const ABC=['A','B','C','D'];
+    const DIMS=['共情力','包容度','安全感','责任感','主动性'];
+
+    /* ===== 工具函数 ===== */
+    function shuf(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*i+1|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+
+    /* ===== 日期 ===== */
+    function initDate(){
+        const now=new Date().getFullYear(),y=$('yearSelect'),m=$('monthSelect'),d=$('daySelect');
+        for(let i=now;i>=1950;i--)y.appendChild(new Option(i+'年',i));
+        for(let i=1;i<=12;i++)m.appendChild(new Option(i+'月',i));
+        updDays();
+        y.onchange=m.onchange=()=>{updDays();chk()};
+        d.onchange=chk;
+    }
+    function updDays(){
+        const y=+$('yearSelect').value,m=+$('monthSelect').value,d=$('daySelect'),old=d.value;
+        d.innerHTML='<option value="">日</option>';
+        if(!y||!m)return;
+        for(let i=1;i<=new Date(y,m,0).getDate();i++)d.appendChild(new Option(i+'日',i));
+        if(+old<=new Date(y,m,0).getDate())d.value=old;
+    }
+    function chk(){$('startTestBtn').disabled=!( $('yearSelect').value&&$('monthSelect').value&&$('daySelect').value&&document.querySelector('input[name="gender"]:checked')&&document.querySelector('input[name="status"]:checked') )}
+    document.querySelectorAll('input[name="gender"]').forEach(r=>r.onchange=chk);
+    document.querySelectorAll('input[name="status"]').forEach(r=>r.onchange=chk);
+
+    /* ===== 页面 ===== */
+    function showPage(p){[hp,qp,rp].forEach(x=>x.classList.remove('active'));p.classList.add('active');window.scrollTo({top:0,behavior:'smooth'});
+        const w=document.querySelector('.wrapper');
+        if(p===hp){w.classList.add('fullscreen')}else{w.classList.remove('fullscreen')}
+    }
+
+    /* ===== 开始：抽题 + 打乱选项 ===== */
+    function start(){
+        uInfo={name:$('nameInput').value.trim(),year:$('yearSelect').value,month:$('monthSelect').value,day:$('daySelect').value,gender:document.querySelector('input[name="gender"]:checked').value,status:document.querySelector('input[name="status"]:checked').value};
+        selQ=selBal(15);ans=new Array(selQ.length).fill(null);curIdx=0;shuffledOpts={};
+        // 为每题生成随机选项顺序，记住原始分数映射
+        selQ.forEach((q,i)=>{
+            const idxs=[0,1,2,3];shuf(idxs);
+            shuffledOpts[i]=idxs.map(j=>q.options[j]);
+        });
+        showPage(qp);render();
+    }
+    function selBal(n){
+        // 每维度抽 3 题，共 15 题
+        const ds=[...new Set(QUESTION_BANK.map(q=>q.dimension))];
+        let s=[];ds.forEach(d=>{
+            const pool=shuf([...QUESTION_BANK.filter(q=>q.dimension===d)]);
+            s=s.concat(pool.slice(0,3));
+        });
+        return shuf(s);
+    }
+
+    /* ===== 渲染题目 ===== */
+    function render(){
+        const q=selQ[curIdx],t=selQ.length;
+        $('questionNum').innerHTML=`QUESTION <strong>${curIdx+1}</strong> / ${t}`;
+        $('questionProgressBar').style.width=((curIdx+1)/t*100)+'%';
+        $('questionTitle').textContent=q.question;
+        const list=$('optionsList');list.innerHTML='';
+        const opts=shuffledOpts[curIdx];
+        opts.forEach((o,i)=>{
+            const d=document.createElement('div');
+            d.className='option-item'+(ans[curIdx]===i?' selected':'');
+            d.setAttribute('data-idx',ABC[i]);
+            d.setAttribute('data-index',i);
+            d.textContent=o.text;
+            list.appendChild(d);
+        });
+        $('prevBtn').disabled=curIdx===0;
+        $('nextBtn').disabled=ans[curIdx]===null;
+        $('nextBtn').textContent=curIdx===t-1?'查看结果 →':'下一题 →';
+    }
+    // 事件委托：单个监听器，不随渲染累加
+    $('optionsList').addEventListener('click',function(e){
+        const el=e.target.closest('.option-item');
+        if(!el)return;
+        pick(+el.getAttribute('data-index'));
+    });
+    function pick(i){
+        ans[curIdx]=i;
+        document.querySelectorAll('.option-item').forEach((el,j)=>el.classList.toggle('selected',j===i));
+        if(curIdx<selQ.length-1)setTimeout(()=>{curIdx++;render()},350);
+        else $('nextBtn').disabled=false;
+    }
+    $('nextBtn').onclick=()=>{if(ans[curIdx]===null)return;curIdx<selQ.length-1?(curIdx++,render()):loading()};
+    $('prevBtn').onclick=()=>{if(curIdx>0){curIdx--;render()}};
+
+    /* ===================================================================
+       ===== 分析模型 v2：加权匹配 + 置信度 + 特征向量匹配 ================
+       =================================================================== */
+
+    /**
+     * 1. 评分：基于打乱后的选项计算各维度原始分
+     */
+    function calcScores(){
+        const s={},c={};
+        DIMS.forEach(d=>{s[d]=0;c[d]=0});
+        selQ.forEach((q,i)=>{
+            if(ans[i]!==null && shuffledOpts[i]){
+                const o=shuffledOpts[i][ans[i]];
+                s[o.dimension]+=o.score;
+                c[o.dimension]++;
+            }
+        });
+        const r={};
+        DIMS.forEach(d=>r[d]=c[d]?Math.round(s[d]/c[d]):50);
+        return r;
+    }
+
+    /**
+     * 2. 标准化 + 贝叶斯平滑：避免极端分值（样本量小导致的过拟合）
+     *    每维度只有 3 题，用先验均值进行拉普拉斯平滑
+     *    不同感情状态用不同先验：单身更开放(50)，恋爱中更稳定(60)，暧昧中居中(55)
+     */
+    function smoothScores(raw, status){
+        const priors={单身:50, 恋爱中:60, 暧昧中:55};
+        const prior=priors[status]||55, w=0.25;
+        const r={};
+        DIMS.forEach(d=>r[d]=Math.round(raw[d]*(1-w)+prior*w));
+        return r;
+    }
+
+    /**
+     * 3. 维度差异化权重：根据感情状态调整各维度重要性
+     *    单身：主动性+安全感更重要（需要自信走出去）
+     *    恋爱中：共情力+包容度更重要（需要维护关系）
+     *    暧昧中：主动性+共情力更重要（需要推进关系）
+     */
+    function dimWeights(status){
+        // 基础权重：类型间方差
+        const baseW={};
+        DIMS.forEach(d=>{
+            const vals=LOVE_TYPES.map(t=>t.threshold[d]||60);
+            const avg=vals.reduce((a,b)=>a+b,0)/vals.length;
+            const v=vals.reduce((a,b)=>a+(b-avg)**2,0)/vals.length;
+            baseW[d]=Math.sqrt(v);
+        });
+        // 状态修正系数
+        const statusBoost={
+            单身:    {共情力:0.9, 包容度:0.8, 安全感:1.3, 责任感:0.8, 主动性:1.4},
+            恋爱中:  {共情力:1.4, 包容度:1.3, 安全感:1.0, 责任感:1.1, 主动性:0.7},
+            暧昧中:  {共情力:1.2, 包容度:0.8, 安全感:0.9, 责任感:0.8, 主动性:1.5}
+        };
+        const boost=statusBoost[status]||statusBoost['恋爱中'];
+        DIMS.forEach(d=>baseW[d]*=boost[d]);
+        const total=DIMS.reduce((s,d)=>s+baseW[d],0);
+        const w={};
+        DIMS.forEach(d=>w[d]=baseW[d]/total);
+        return w;
+    }
+
+    /**
+     * 4. 匹配算法 v4：状态感知的加权匹配
+     *    欧氏距离 + 排序一致 + 顶部奖励 + 状态适配度
+     */
+    function matchType(scores, status){
+        const w=dimWeights(status);
+        const results=LOVE_TYPES.map(t=>{
+            let euclid=0;
+            DIMS.forEach(d=>{
+                euclid+=w[d]*(scores[d]-(t.threshold[d]||60))**2;
+            });
+            euclid=Math.sqrt(euclid);
+            const euclidScore=Math.max(0,1-euclid/120);
+            const userRank=DIMS.slice().sort((a,b)=>scores[b]-scores[a]);
+            const typeRank=DIMS.slice().sort((a,b)=>(t.threshold[b]||60)-(t.threshold[a]||60));
+            let rankMatch=0;
+            userRank.forEach((d,i)=>{
+                const typeI=typeRank.indexOf(d);
+                rankMatch+=Math.max(0,5-Math.abs(i-typeI));
+            });
+            const rankScore=rankMatch/20;
+            const userTop=DIMS.reduce((a,b)=>scores[a]>scores[b]?a:b);
+            const typeTop=DIMS.reduce((a,b)=>(t.threshold[a]||60)>(t.threshold[b]||60)?a:b);
+            const topBonus=userTop===typeTop?0.15:0;
+
+            // 状态适配度：不同类型适合不同状态
+            const statusFit={
+                单身:{加成:['热情浪漫型','自由探索型','社交魅力型','主动型'], 减分:['安静依恋型','忠诚守候型']},
+                恋爱中:{加成:['治愈型陪伴者','理性守护型','安全守护型','沟通协调型'], 减分:['激情燃烧型','自由探索型']},
+                暧昧中:{加成:['热情浪漫型','深度共情型','社交魅力型','沟通协调型'], 减分:['安静依恋型','独立自主型']}
+            };
+            const fit=statusFit[status]||{加成:[],减分:[]};
+            const statusBonus=fit.加成.includes(t.name)?0.08:fit.减分.includes(t.name)?-0.05:0;
+
+            // 综合得分
+            const composite=euclidScore*0.40+rankScore*0.30+topBonus+statusBonus+0.1;
+            return {type:t,score:composite,euclidScore,rankScore,statusBonus};
+        });
+        results.sort((a,b)=>b.score-a.score);
+        return results;
+    }
+
+    /**
+     * 5. 置信度计算：根据状态调整阈值
+     */
+    function confidence(results, status){
+        if(results.length<2)return 0.9;
+        const gap=results[0].score-results[1].score;
+        const base=0.6+gap*2.5;
+        // 暧昧中和单身的区分度通常更低，适当提高置信度
+        const adjust=status==='暧昧中'?0.05:status==='单身'?0.03:0;
+        return Math.min(0.98,Math.max(0.6,base+adjust));
+    }
+
+    /**
+     * 6. 百分位位置：根据状态人群分布调整
+     *    单身人群中位数偏低(50)，恋爱中偏高(58)
+     */
+    function percentile(score, status){
+        const centers={单身:50, 恋爱中:58, 暧昧中:54};
+        const center=centers[status]||55;
+        const z=(score-center)/18;
+        const p=1/(1+Math.exp(-1.7*z));
+        return Math.round(p*100);
+    }
+
+    /**
+     * 7. 状态专属建议生成器
+     */
+    function statusAdvice(status, scores, mx, mn){
+        const adv={
+            单身:[
+                `你的「${mx}」是最吸引潜在对象的特质，在社交中自然展现即可。`,
+                `建议通过兴趣社群、朋友聚会等渠道认识新朋友，你的真实个性比刻意表现更有魅力。`,
+                `「${mn}」维度需要关注——这不是缺点，而是你在恋爱中可以成长的方向。`,
+                `脱单不是目标，找到真正匹配的人才是。你的匹配类型报告显示，你和某些类型天然契合。`
+            ],
+            恋爱中:[
+                `你的「${mx}」是当前关系中最有力的稳定因素，继续保持。`,
+                `「${mn}」维度是最可能引发矛盾的薄弱点——建议和${'伴侣'}坦诚讨论这个方面。`,
+                `关系维护的关键不是避免冲突，而是学会修复。你目前的冲突处理风格适合日常维护。`,
+                `建议每月做一次"关系体检"：聊聊最近的感受、需求和期待。`
+            ],
+            暧昧中:[
+                `你的「${mx}」是最能吸引对方的特质，在互动中重点展现。`,
+                `暧昧期的关键是推进——你的主动性评分是${scores.主动性}，${scores.主动性>=65?'建议适时表达心意':'建议先增加互动频率再考虑表白'}。`,
+                `「${mn}」维度可能成为关系发展的瓶颈，提前关注比事后补救容易。`,
+                `观察对方的恋爱语言偏好，用TA喜欢的方式表达，事半功倍。`
+            ]
+        };
+        return adv[status]||adv['恋爱中'];
+    }
+
+    /* ===== 加载动画 ===== */
+    function loading(){
+        const m=$('loadingModal');m.classList.add('active');
+        const statusLabel={单身:'单身脱单',恋爱中:'恋爱经营',暧昧中:'暧昧升温'}[uInfo.status]||'恋爱';
+        const txt=[`正在分析你的${statusLabel}维度模型…`,'正在计算感情状态权重…','正在评估共情力模式…','正在解析安全感特征…','正在匹配状态适配类型…','正在生成主动性画像…','正在运行状态感知匹配算法…','正在生成专属运势曲线…','正在撰写'+statusLabel+'建议…','报告生成完毕 ✓'];
+        let p=0;const bar=$('loadingBar'),tx=$('loadingText');
+        const t=setInterval(()=>{p+=10;bar.style.width=p+'%';tx.textContent=txt[Math.min(p/10|0,txt.length-1)];if(p>=100){clearInterval(t);requestAnimationFrame(()=>{result();requestAnimationFrame(()=>{m.classList.remove('active')})})}},320);
+    }
+
+    /* ===== 结果渲染 ===== */
+    function result(){
+        const rawScores=calcScores();
+        const st=uInfo.status;
+        const sc=smoothScores(rawScores, st);
+        const matchResults=matchType(sc, st);
+        const tp=matchResults[0].type;
+        const conf=confidence(matchResults, st);
+
+        const avg=Math.round(DIMS.reduce((s,d)=>s+sc[d],0)/DIMS.length);
+        const sorted=DIMS.slice().sort((a,b)=>sc[b]-sc[a]);
+        const mx=sorted[0],mn=sorted[sorted.length-1];
+
+        // 置信度标签
+        const confLabel=conf>=0.85?'极高':conf>=0.75?'较高':conf>=0.65?'中等':'一般';
+        const confColor=conf>=0.85?'#38d9c6':conf>=0.75?'#a78bfa':conf>=0.65?'#f59e0b':'#f87171';
+
+        // 感情状态适配文案
+        const isSingle=uInfo.status==='单身';
+        const isCrush=uInfo.status==='暧昧中';
+        const partnerWord=isSingle?'未来伴侣':isCrush?'心仪对象':'伴侣';
+        const contextWord=isSingle?'在未来的恋爱中':isCrush?'在暧昧升温的过程中':'在当前的恋爱中';
+
+        $('reportDate').textContent=new Date().toISOString().slice(0,10);
+        $('reportUser').textContent=(uInfo.name?uInfo.name+' · ':'')+uInfo.gender+' · '+uInfo.year+'年'+uInfo.month+'月'+uInfo.day+'日生 · '+uInfo.status;
+        $('typeAvatar').textContent=tp.emoji||'💫';
+        $('typeName').textContent=tp.name;
+        $('typeDesc').textContent=tp.desc;
+
+                // ★ 第一件事：保存历史，防止后续任何渲染出错导致丢失
+        try{addTestResult({
+            name:uInfo.name, gender:uInfo.gender, status:uInfo.status,
+            year:uInfo.year, month:uInfo.month, day:uInfo.day,
+            typeName:tp.name, emoji:tp.emoji, avg:avg,
+            scores:DIMS.map(d=>sc[d]),
+            time:Date.now()
+        })}catch(e){console.error('[历史] 保存失败:',e)}
+
+const cls=v=>v>=75?'high':v>=50?'mid':'low';
+        const pctl=percentile(avg, st);
+        $('scoreOverview').innerHTML=`
+            <div class="score-card"><div class="score-card-value ${cls(avg)}">${avg}</div><div class="score-card-label">综合恋爱指数 (超过 ${pctl}% 人群)</div></div>
+            <div class="score-card"><div class="score-card-value high">${sc[mx]}</div><div class="score-card-label">最强 · ${mx}</div></div>
+            <div class="score-card"><div class="score-card-value" style="color:${confColor};text-shadow:0 0 24px ${confColor}40">${Math.round(conf*100)}%</div><div class="score-card-label">匹配置信度 · ${confLabel}</div></div>`;
+
+        // ── 深度分析：恋爱风格 + 维度协同 + 情绪模式 ──
+        const loveStyle=sc.安全感>=75&&sc.责任感>=70?'安全型依恋':sc.安全感<50&&sc.主动性>=70?'焦虑型依恋':sc.主动性<40&&sc.共情力<55?'回避型依恋':'混合型依恋';
+        const styleDesc={安全型依恋:'你倾向于建立稳定、互信的恋爱关系',焦虑型依恋:'你对恋爱充满热情但容易缺乏安全感',回避型依恋:'你习惯保持一定的情感距离',混合型依恋:'你在不同情境下展现出灵活的依恋模式'}[loveStyle];
+        
+        // 维度协同：判断哪两个维度配合最好
+        const top2=DIMS.slice().sort((a,b)=>sc[b]-sc[a]).slice(0,2);
+        const synergyMap={'共情力-包容度':'情绪理解 + 包容接纳 = 治愈力','共情力-安全感':'情绪感知 + 信任稳定 = 深度连接','共情力-责任感':'情绪理解 + 责任担当 = 成熟之爱','共情力-主动性':'情绪感知 + 主动表达 = 浪漫表达','包容度-安全感':'包容接纳 + 信任稳定 = 稳定港湾','包容度-责任感':'包容接纳 + 责任担当 = 大度守护','包容度-主动性':'包容接纳 + 主动表达 = 开放探索','安全感-责任感':'信任稳定 + 责任担当 = 可靠伴侣','安全感-主动性':'信任稳定 + 主动表达 = 自信追求','责任感-主动性':'责任担当 + 主动表达 = 行动派恋人'};
+        const synergyKey=top2.join('-');
+        const synergyAlt=[top2[1],top2[0]].join('-');
+        const synergy=synergyMap[synergyKey]||synergyMap[synergyAlt]||'多元特质协同';
+        
+        // 情绪弹性
+        const resilience=Math.round((sc.共情力*0.3+sc.包容度*0.3+sc.安全感*0.4));
+        const resLabel=resilience>=80?'极强':resilience>=65?'良好':resilience>=50?'中等':'待提升';
+
+        $('deepAnalysisGrid').innerHTML=`
+            <div class="analysis-mini-card"><div class="analysis-mini-label">依恋风格</div><div class="analysis-mini-value">${loveStyle}</div><div class="analysis-mini-sub">${styleDesc}</div></div>
+            <div class="analysis-mini-card"><div class="analysis-mini-label">维度协同</div><div class="analysis-mini-value">${synergy}</div><div class="analysis-mini-sub">最强双维度：${top2.join(' × ')}</div></div>
+            <div class="analysis-mini-card"><div class="analysis-mini-label">情绪弹性</div><div class="analysis-mini-value">${resilience} 分</div><div class="analysis-mini-sub">抗压能力${resLabel}</div></div>
+            <div class="analysis-mini-card"><div class="analysis-mini-label">恋爱成熟度</div><div class="analysis-mini-value">${avg>=70?'成熟型':avg>=55?'成长型':'探索型'}</div><div class="analysis-mini-sub">综合评估${avg}分</div></div>`;
+
+        try{renderRadar(sc,DIMS)}catch(e){console.warn("radar fail",e)};
+
+        const bc={共情力:'blue',包容度:'green',安全感:'blue',责任感:'orange',主动性:'green'};
+        $('dimBars').innerHTML=DIMS.map(d=>{
+            const p=percentile(sc[d], st);
+            return `<div class="dim-bar-item"><div class="dim-bar-header"><span class="dim-bar-name">${d}</span><span class="dim-bar-score" style="color:inherit">${sc[d]} <small style="opacity:0.5;font-size:11px">P${p}</small></span></div><div class="dim-bar-track"><div class="dim-bar-fill ${bc[d]}" style="width:${sc[d]}%"></div></div></div>`;
+        }).join('');
+
+        const dimTips={
+            共情力:{high:'你的情绪感知力是恋爱中的超级武器',mid:'共情力尚可，多练习主动倾听会更好',low:'建议多关注伴侣的非语言信号和情绪变化'},
+            包容度:{high:'你的包容让恋爱关系轻松自在',mid:'包容度适中，偶尔的坚持也是爱的表现',low:'试着接纳差异，完美不存在于任何关系中'},
+            安全感:{high:'你的信任感让伴侣倍感安心',mid:'安全感中等，适当表达需求很重要',low:'建议建立自我价值感，减少对外界确认的依赖'},
+            责任感:{high:'你的责任感是恋爱关系的稳定基石',mid:'责任感良好，承诺前多思考可行性',low:'培养对承诺的重视，小承诺也是信任的积累'},
+            主动性:{high:'你的主动性让恋爱永远充满活力',mid:'主动性适中，关键时刻大胆表达',low:'试着主动迈出第一步，被拒绝好过错过'}
+        };
+        const strengthItems=DIMS.map(d=>{
+            const level=sc[d]>=75?'high':sc[d]>=50?'mid':'low';
+            const dot=level==='high'?'green':level==='mid'?'yellow':'red';
+            return `<div class="strength-item"><span class="strength-dot ${dot}"></span><span><strong>${d}</strong> · ${dimTips[d][level]}</span></div>`;
+        }).join('');
+        $('strengthWeakness').innerHTML=strengthItems;
+
+        try{renderTrend(sc)}catch(e){console.warn("trend fail",e)};
+
+        // 核心特质分析：用维度强弱组合生成更精准的描述
+        const dimProfile=DIMS.map(d=>`「${d}」${sc[d]}分`).join(' · ');
+        $('featureContent').innerHTML=`<p>${tp.feature}</p><p style="margin-top:12px;opacity:0.6;font-size:12px">维度分布：${dimProfile}</p><p style="margin-top:8px;opacity:0.6;font-size:12px">当前状态：${uInfo.status} · ${contextWord}，你的核心优势是「${mx}」，最需关注「${mn}」</p>`;
+
+        // ── 五维详细评估表 ──
+        const dimInterpret={
+            共情力:{excellent:'你拥有超凡的情绪感知力，是伴侣最温暖的依靠',good:'你善于察觉伴侣情绪，偶尔需要更主动地回应',avg:'共情力有待提升，多练习换位思考会让关系更好',low:'建议多关注伴侣的感受，学习情绪表达与倾听'},
+            包容度:{excellent:'你的包容让恋爱关系充满轻松与安全感',good:'你能在大多数情况下包容伴侣，偶尔需要调整',avg:'包容度适中，学会区分底线和偏好很重要',low:'建议放下对完美的执念，接纳差异是爱的开始'},
+            安全感:{excellent:'你的信任感让恋爱如行云流水般自然',good:'你基本能信任伴侣，偶尔会有小不安',avg:'安全感需要加强，建立自我价值感是关键',low:'建议减少对外界确认的依赖，培养内心的安全感'},
+            责任感:{excellent:'你是恋爱中最可靠的存在，让人安心',good:'你对承诺认真，偶尔需要更周全的规划',avg:'责任感良好，注重言行一致会让伴侣更信任你',low:'建议从小承诺开始练习，积累信任感'},
+            主动性:{excellent:'你的主动让恋爱永远充满新鲜感和活力',good:'你在关键时刻能主动表达，日常可以更积极',avg:'主动性适中，试着在小事上更主动一些',low:'建议从小的主动表达开始，比如先发一条消息'}
+        };
+        const lvTag=v=>v>=85?'excellent':v>=65?'good':v>=45?'avg':'weak';
+        const lvText=v=>v>=85?'卓越':v>=65?'良好':v>=45?'中等':'待提升';
+        $('dimTableWrap').innerHTML=`<table class="data-table"><thead><tr><th>维度</th><th>得分</th><th>水平</th><th>百分位</th><th>解读</th></tr></thead><tbody>${DIMS.map(d=>{
+            const p=percentile(sc[d]),tag=lvTag(sc[d]);
+            return `<tr><td><strong>${d}</strong></td><td><span class="score-badge ${tag==='excellent'?'high':tag==='good'?'high':tag==='avg'?'mid':'low'}">${sc[d]}</span></td><td><span class="level-tag ${tag}">${lvText(sc[d])}</span></td><td>超过 ${p}% 用户</td><td style="font-size:12px">${dimInterpret[d][tag]}</td></tr>`;
+        }).join('')}</tbody></table>`;
+
+        // ── 恋爱语言分析 ──
+        const langMap={
+            '肯定的言辞':sc.共情力+sc.主动性,
+            '精心的时刻':sc.共情力+sc.包容度,
+            '接受礼物':sc.主动性+sc.责任感,
+            '服务的行动':sc.责任感+sc.包容度,
+            '身体的接触':sc.安全感+sc.主动性
+        };
+        const langSorted=Object.entries(langMap).sort((a,b)=>b[1]-a[1]);
+        const primaryLang=langSorted[0][0],secondaryLang=langSorted[1][0];
+        const langDesc={
+            '肯定的言辞':`你最在意${partnerWord}对你的言语肯定和鼓励。一句真诚的"我爱你"或"你做得很好"对你来说意义非凡。`,
+            '精心的时刻':`你重视与${partnerWord}共度的高质量时光。不在于做什么，而在于全心全意的陪伴和专注。`,
+            '接受礼物':`你通过礼物感受爱意，不是物质主义，而是礼物背后的用心和记挂。`,
+            '服务的行动':`你通过实际行动感受爱。${partnerWord}帮你做的一件小事，比千言万语更能打动你。`,
+            '身体的接触':`牵手、拥抱、依偎对你来说是爱的最直接表达。肢体接触让你感到被爱和安全。`
+        };
+        $('loveLangContent').innerHTML=`<p>你的主要恋爱语言是 <strong style="color:var(--accent2)">「${primaryLang}」</strong>，次要语言是 <strong>「${secondaryLang}」</strong>。</p><p style="margin-top:10px">${langDesc[primaryLang]}</p><div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">${langSorted.map(([k,v])=>`<span style="display:inline-block;padding:6px 12px;border-radius:8px;font-size:12px;background:rgba(124,110,240,${0.06+v/400});border:1px solid rgba(124,110,240,${0.1+v/400});color:var(--text2)">${k} (${v})</span>`).join('')}</div>`;
+
+        // ── 冲突处理风格 ──
+        const conflictStyle=sc.共情力>=70&&sc.包容度>=70?'和谐型':sc.责任感>=70&&sc.共情力>=60?'理性协商型':sc.主动性>=70&&sc.包容度<60?'直面冲突型':sc.包容度>=70&&sc.主动性<50?'回避退让型':'情绪波动型';
+        const conflictDesc={
+            和谐型:'你倾向于用共情和包容化解矛盾，善于站在对方角度思考。优点是关系氛围好，注意别压抑自己的真实需求。',
+            理性协商型:'你善于用理性和责任感处理冲突，会主动寻找双方都能接受的方案。是最成熟的冲突处理方式。',
+            直面冲突型:'你倾向于直接面对问题，不怕表达不满。优点是问题不积压，注意方式方法别伤害对方。',
+            回避退让型:'你倾向于回避冲突或先退让。短期内能维持和平，但长期可能积累不满。建议适当表达立场。',
+            情绪波动型:'你在冲突中容易被情绪主导。建议在情绪激动时先暂停，冷静后再沟通效果更好。'
+        };
+        $('conflictContent').innerHTML=`<p>你的冲突处理风格：<strong style="color:var(--accent2)">「${conflictStyle}」</strong></p><p style="margin-top:10px">${conflictDesc[conflictStyle]}</p>`;
+
+        // ── 状态专属建议 ──
+        const sAdv=statusAdvice(st, sc, mx, mn);
+        $('statusAdviceContent').innerHTML=sAdv.map(t=>`<div class="strength-item"><span class="strength-dot green"></span><span>${t}</span></div>`).join('');
+
+        // ── 运势 ──
+        const lv=avg>=80?'极佳':avg>=65?'良好':avg>=50?'中等':'需要关注';
+        const monthPeak=['春夏之交和秋季','夏季和冬季','春季和秋季','秋冬之际'][avg%4];
+        const fortuneExtra=isSingle?`你的「${mx}」特质是最吸引人的闪光点，在社交场合自然展现就好。`:isCrush?`你的「${mx}」特质会帮助暧昧升温，建议适时表达心意，不要让暧昧无限期拖延。`:`你的「${mx}」特质会在关键时刻发挥作用，和${partnerWord}一起把握美好时光。`;
+        $('fortuneContent').innerHTML=`<p>综合恋爱指数 <strong>${avg}</strong> 分，整体运势 <strong>${lv}</strong>。最强维度「${mx}」（${sc[mx]} 分），最需关注「${mn}」（${sc[mn]} 分）。</p><p style="margin-top:12px">${isSingle?'今年脱单黄金期在'+monthPeak+'，建议多参加社交活动，勇敢表达感受。':isCrush?'今年暧昧转正的黄金期在'+monthPeak+'，把握机会勇敢表白。':'今年恋爱黄金期在'+monthPeak+'，建议多参加社交活动，增进感情。'}</p><p style="margin-top:8px">${fortuneExtra}</p>`;
+
+        // ── 逐月运势详表 ──
+        const mo=['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+        const base=(sc.共情力+sc.包容度+sc.安全感+sc.责任感+sc.主动性)/5;
+        const cm2=new Date().getMonth(),seed2=+uInfo.year+ +uInfo.month*31+ +uInfo.day;
+        const monthData=[];
+        for(let i=0;i<12;i++){
+            const m=(cm2+i)%12;
+            const n=Math.sin(seed2*0.1+m*0.7)*15+Math.cos(seed2*0.05+m*1.3)*10;
+            const s2=Math.sin((m+1)/12*Math.PI*2)*8;
+            const ms=Math.max(30,Math.min(98,Math.round(base+n+s2)));
+            const ml=ms>=80?'💛 旺':ms>=65?'💚 佳':ms>=50?'💙 平':'💜 稳';
+            const tip=ms>=80?'桃花旺盛，把握机会':ms>=65?'感情升温，主动出击':ms>=50?'平稳发展，注重沟通':'调整心态，修炼自我';
+            monthData.push({month:mo[m],score:ms,level:ml,tip:tip});
+        }
+        $('monthlyTableWrap').innerHTML=`<table class="data-table"><thead><tr><th>月份</th><th>运势分</th><th>评级</th><th>建议</th></tr></thead><tbody>${monthData.map(m=>`<tr><td><strong>${m.month}</strong></td><td><span class="score-badge ${m.score>=70?'high':m.score>=50?'mid':'low'}">${m.score}</span></td><td>${m.level}</td><td style="font-size:12px">${m.tip}</td></tr>`).join('')}</tbody></table>`;
+
+        // ── 最佳匹配 & 避雷 ──
+        const bestNames=tp.bestMatch||matchResults.slice(1,4).map(r=>r.type.name);
+        const avoidNames=tp.avoid||matchResults.slice(-2).map(r=>r.type.name);
+        $('matchCards').innerHTML=`<div class="match-card best"><div class="match-card-tag">✦ BEST MATCH</div><div class="match-card-list">${bestNames.join('<br>')}</div></div><div class="match-card avoid"><div class="match-card-tag">✧ CAUTION</div><div class="match-card-list">${avoidNames.join('<br>')}</div></div>`;
+
+        // ── 匹配类型对比表 ──
+        const topMatches=matchResults.slice(0,3);
+        $('compatTableWrap').innerHTML=`<table class="data-table"><thead><tr><th>维度</th><th>你的分数</th>${topMatches.map(r=>`<th>${r.type.emoji||'💫'} ${r.type.name}<br><small style="opacity:0.6">匹配度${Math.round(r.score*100)}%</small></th>`).join('')}</tr></thead><tbody>${DIMS.map(d=>`<tr><td><strong>${d}</strong></td><td><span class="score-badge ${sc[d]>=70?'high':sc[d]>=50?'mid':'low'}">${sc[d]}</span></td>${topMatches.map(r=>`<td>${r.type.threshold[d]||60}</td>`).join('')}</tr>`).join('')}<tr style="border-top:2px solid rgba(124,110,240,0.2)"><td><strong>综合匹配度</strong></td><td>—</td>${topMatches.map(r=>`<td><span class="score-badge high">${Math.round(r.score*100)}%</span></td>`).join('')}</tr></tbody></table>`;
+
+        // ── 恋爱行动清单 ──
+        const doList=[
+            mx==='共情力'?`多用"我理解你的感受"开头，展现你的共情天赋`:`每周至少一次主动询问${partnerWord}的情绪状态`,
+            mx==='包容度'?`在分歧时先说"我们"而不是"你和我"`:`记录${partnerWord}让你感恩的小事，培养包容心态`,
+            mx==='安全感'?`每天一句"我在"胜过千言万语`:`定期和${partnerWord}确认彼此的感受和需求`,
+            mx==='责任感'?`每月和${partnerWord}一起制定一个小目标`:`答应的事情立即记录，确保兑现`,
+            mx==='主动性'?`每周策划一个小惊喜或特别约会`:`在社交场合主动介绍你的${partnerWord}`
+        ];
+        const doExtra=[
+            '保持自己的兴趣爱好和社交圈',
+            isSingle?'主动参加社交活动，扩大遇见对的人的圈子':`定期和${partnerWord}进行深度对话（不只是日常琐事）`,
+            isCrush?'勇敢表达好感，不要让暧昧无限期拖下去':'在伴侣面前展现真实的自己',
+            '学会用"我感觉..."而不是"你总是..."来表达',
+            isSingle?'提升自我魅力，自信是最吸引人的特质':'重要纪念日提前准备，仪式感很重要'
+        ];
+        $('actionChecklist').innerHTML=`<div class="strength-list">${[...doList,...doExtra].map(t=>`<div class="strength-item"><span class="strength-dot green"></span><span>${t}</span></div>`).join('')}</div>`;
+
+        // ── 避雷行为清单 ──
+        const dontList=[
+            mn==='共情力'?`避免在${partnerWord}情绪低落时讲道理或忽视感受`:`不要忽略${partnerWord}的非语言暗示`,
+            mn==='包容度'?`避免翻旧账或冷战超过24小时`:`不要试图改变${partnerWord}的核心性格`,
+            mn==='安全感'?`避免频繁查看${partnerWord}手机或社交媒体`:`不要用"考验"来测试${partnerWord}的忠诚`,
+            mn==='责任感'?`避免轻易承诺做不到的事情`:`不要把${partnerWord}的付出视为理所当然`,
+            mn==='主动性'?`避免所有事情都等${partnerWord}先开口`:`不要在感情中"隐身"太久`
+        ];
+        const dontExtra=[
+            isSingle?'不要因为寂寞而将就，宁缺毋滥':`不要在公开场合批评或贬低${partnerWord}`,
+            '不要用沉默代替沟通',
+            isSingle?'不要急于确定关系，给彼此了解的时间':`不要拿${partnerWord}和前任或其他人比较`,
+            '不要在吵架时提分手（除非真的想清楚了）',
+            isCrush?'不要过度解读对方的每一个小动作':`不要忽视${partnerWord}的求助信号`
+        ];
+        $('avoidChecklist').innerHTML=`<div class="strength-list">${[...dontList,...dontExtra].map(t=>`<div class="strength-item"><span class="strength-dot red"></span><span>${t}</span></div>`).join('')}</div>`;
+
+        // ── 专属相处建议 ──
+        $('adviceContent').textContent=tp.advice;
+
+        // ── 报告尾部日期 ──
+        $('reportFooterDate').textContent='生成时间：'+new Date().toLocaleString('zh-CN');
+
+        // 生成匹配密钥
+        renderKey();
+
+        showPage(rp);
+    }
+
+    /**
+     * 从已有分数渲染结果页面（用于加载历史记录）
+     */
+    function renderResultFromScores(sc){
+        const st=uInfo.status;
+        const matchResults=matchType(sc, st);
+        const tp=matchResults[0].type;
+        const conf=confidence(matchResults, st);
+
+        const avg=Math.round(DIMS.reduce((s,d)=>s+sc[d],0)/DIMS.length);
+        const sorted=DIMS.slice().sort((a,b)=>sc[b]-sc[a]);
+        const mx=sorted[0],mn=sorted[sorted.length-1];
+
+        const confLabel=conf>=0.85?'极高':conf>=0.75?'较高':conf>=0.65?'中等':'一般';
+        const confColor=conf>=0.85?'#38d9c6':conf>=0.75?'#a78bfa':conf>=0.65?'#f59e0b':'#f87171';
+
+        const isSingle=uInfo.status==='单身';
+        const isCrush=uInfo.status==='暧昧中';
+        const partnerWord=isSingle?'未来伴侣':isCrush?'心仪对象':'伴侣';
+        const contextWord=isSingle?'在未来的恋爱中':isCrush?'在暧昧升温的过程中':'在当前的恋爱中';
+
+        $('reportDate').textContent=new Date().toISOString().slice(0,10);
+        $('reportUser').textContent=(uInfo.name?uInfo.name+' · ':'')+uInfo.gender+' · '+uInfo.year+'年'+uInfo.month+'月'+uInfo.day+'日生 · '+uInfo.status;
+        $('typeAvatar').textContent=tp.emoji||'💫';
+        $('typeName').textContent=tp.name;
+        $('typeDesc').textContent=tp.desc;
+
+        const cls=v=>v>=75?'high':v>=50?'mid':'low';
+        const pctl=percentile(avg, st);
+        $('scoreOverview').innerHTML=`
+            <div class="score-card"><div class="score-card-value ${cls(avg)}">${avg}</div><div class="score-card-label">综合恋爱指数 (超过 ${pctl}% 人群)</div></div>
+            <div class="score-card"><div class="score-card-value high">${sc[mx]}</div><div class="score-card-label">最强 · ${mx}</div></div>
+            <div class="score-card"><div class="score-card-value" style="color:${confColor};text-shadow:0 0 24px ${confColor}40">${Math.round(conf*100)}%</div><div class="score-card-label">匹配置信度 · ${confLabel}</div></div>`;
+
+        const loveStyle=sc.安全感>=75&&sc.责任感>=70?'安全型依恋':sc.安全感<50&&sc.主动性>=70?'焦虑型依恋':sc.主动性<40&&sc.共情力<55?'回避型依恋':'混合型依恋';
+        const styleDesc={安全型依恋:'你倾向于建立稳定、互信的恋爱关系',焦虑型依恋:'你对恋爱充满热情但容易缺乏安全感',回避型依恋:'你习惯保持一定的情感距离',混合型依恋:'你在不同情境下展现出灵活的依恋模式'}[loveStyle];
+        const top2=DIMS.slice().sort((a,b)=>sc[b]-sc[a]).slice(0,2);
+        const synergyMap={'共情力-包容度':'情绪理解 + 包容接纳 = 治愈力','共情力-安全感':'情绪感知 + 信任稳定 = 深度连接','共情力-责任感':'情绪理解 + 责任担当 = 成熟之爱','共情力-主动性':'情绪感知 + 主动表达 = 浪漫表达','包容度-安全感':'包容接纳 + 信任稳定 = 稳定港湾','包容度-责任感':'包容接纳 + 责任担当 = 大度守护','包容度-主动性':'包容接纳 + 主动表达 = 开放探索','安全感-责任感':'信任稳定 + 责任担当 = 可靠伴侣','安全感-主动性':'信任稳定 + 主动表达 = 自信追求','责任感-主动性':'责任担当 + 主动表达 = 行动派恋人'};
+        const synergyKey=top2.join('-');
+        const synergyAlt=[top2[1],top2[0]].join('-');
+        const synergy=synergyMap[synergyKey]||synergyMap[synergyAlt]||'多元特质协同';
+        const resilience=Math.round((sc.共情力*0.3+sc.包容度*0.3+sc.安全感*0.4));
+        const resLabel=resilience>=80?'极强':resilience>=65?'良好':resilience>=50?'中等':'待提升';
+
+        $('deepAnalysisGrid').innerHTML=`
+            <div class="analysis-mini-card"><div class="analysis-mini-label">依恋风格</div><div class="analysis-mini-value">${loveStyle}</div><div class="analysis-mini-sub">${styleDesc}</div></div>
+            <div class="analysis-mini-card"><div class="analysis-mini-label">维度协同</div><div class="analysis-mini-value">${synergy}</div><div class="analysis-mini-sub">最强双维度：${top2.join(' × ')}</div></div>
+            <div class="analysis-mini-card"><div class="analysis-mini-label">情绪弹性</div><div class="analysis-mini-value">${resilience} 分</div><div class="analysis-mini-sub">抗压能力${resLabel}</div></div>
+            <div class="analysis-mini-card"><div class="analysis-mini-label">恋爱成熟度</div><div class="analysis-mini-value">${avg>=70?'成熟型':avg>=55?'成长型':'探索型'}</div><div class="analysis-mini-sub">综合评估${avg}分</div></div>`;
+
+        renderRadar(sc,DIMS);
+
+        const bc={共情力:'blue',包容度:'green',安全感:'blue',责任感:'orange',主动性:'green'};
+        $('dimBars').innerHTML=DIMS.map(d=>{
+            const p=percentile(sc[d], st);
+            return `<div class="dim-bar-item"><div class="dim-bar-header"><span class="dim-bar-name">${d}</span><span class="dim-bar-score" style="color:inherit">${sc[d]} <small style="opacity:0.5;font-size:11px">P${p}</small></span></div><div class="dim-bar-track"><div class="dim-bar-fill ${bc[d]}" style="width:${sc[d]}%"></div></div></div>`;
+        }).join('');
+
+        const dimTips={共情力:{high:'你的情绪感知力是恋爱中的超级武器',mid:'共情力尚可，多练习主动倾听会更好',low:'建议多关注伴侣的非语言信号和情绪变化'},包容度:{high:'你的包容让恋爱关系轻松自在',mid:'包容度适中，偶尔的坚持也是爱的表现',low:'试着接纳差异，完美不存在于任何关系中'},安全感:{high:'你的信任感让伴侣倍感安心',mid:'安全感中等，适当表达需求很重要',low:'建议建立自我价值感，减少对外界确认的依赖'},责任感:{high:'你的责任感是恋爱关系的稳定基石',mid:'责任感良好，承诺前多思考可行性',low:'培养对承诺的重视，小承诺也是信任的积累'},主动性:{high:'你的主动性让恋爱永远充满活力',mid:'主动性适中，关键时刻大胆表达',low:'试着主动迈出第一步，被拒绝好过错过'}};
+        $('strengthWeakness').innerHTML=DIMS.map(d=>{
+            const level=sc[d]>=75?'high':sc[d]>=50?'mid':'low';
+            const dot=level==='high'?'green':level==='mid'?'yellow':'red';
+            return `<div class="strength-item"><span class="strength-dot ${dot}"></span><span><strong>${d}</strong> · ${dimTips[d][level]}</span></div>`;
+        }).join('');
+
+        renderTrend(sc);
+
+        const dimProfile=DIMS.map(d=>`「${d}」${sc[d]}分`).join(' · ');
+        $('featureContent').innerHTML=`<p>${tp.feature}</p><p style="margin-top:12px;opacity:0.6;font-size:12px">维度分布：${dimProfile}</p><p style="margin-top:8px;opacity:0.6;font-size:12px">当前状态：${uInfo.status} · ${contextWord}，你的核心优势是「${mx}」，最需关注「${mn}」</p>`;
+
+        const dimInterpret={共情力:{excellent:'你拥有超凡的情绪感知力，是伴侣最温暖的依靠',good:'你善于察觉伴侣情绪，偶尔需要更主动地回应',avg:'共情力有待提升，多练习换位思考会让关系更好',low:'建议多关注伴侣的感受，学习情绪表达与倾听'},包容度:{excellent:'你的包容让恋爱关系充满轻松与安全感',good:'你能在大多数情况下包容伴侣，偶尔需要调整',avg:'包容度适中，学会区分底线和偏好很重要',low:'建议放下对完美的执念，接纳差异是爱的开始'},安全感:{excellent:'你的信任感让恋爱如行云流水般自然',good:'你基本能信任伴侣，偶尔会有小不安',avg:'安全感需要加强，建立自我价值感是关键',low:'建议减少对外界确认的依赖，培养内心的安全感'},责任感:{excellent:'你是恋爱中最可靠的存在，让人安心',good:'你对承诺认真，偶尔需要更周全的规划',avg:'责任感良好，注重言行一致会让伴侣更信任你',low:'建议从小承诺开始练习，积累信任感'},主动性:{excellent:'你的主动让恋爱永远充满新鲜感和活力',good:'你在关键时刻能主动表达，日常可以更积极',avg:'主动性适中，试着在小事上更主动一些',low:'建议从小的主动表达开始，比如先发一条消息'}};
+        const lvTag=v=>v>=85?'excellent':v>=65?'good':v>=45?'avg':'weak';
+        const lvText=v=>v>=85?'卓越':v>=65?'良好':v>=45?'中等':'待提升';
+        $('dimTableWrap').innerHTML=`<table class="data-table"><thead><tr><th>维度</th><th>得分</th><th>水平</th><th>百分位</th><th>解读</th></tr></thead><tbody>${DIMS.map(d=>{
+            const p=percentile(sc[d],st),tag=lvTag(sc[d]);
+            return `<tr><td><strong>${d}</strong></td><td><span class="score-badge ${tag==='excellent'?'high':tag==='good'?'high':tag==='avg'?'mid':'low'}">${sc[d]}</span></td><td><span class="level-tag ${tag}">${lvText(sc[d])}</span></td><td>超过 ${p}% 用户</td><td style="font-size:12px">${dimInterpret[d][tag]}</td></tr>`;
+        }).join('')}</tbody></table>`;
+
+        const langMap={'肯定的言辞':sc.共情力+sc.主动性,'精心的时刻':sc.共情力+sc.包容度,'接受礼物':sc.主动性+sc.责任感,'服务的行动':sc.责任感+sc.包容度,'身体的接触':sc.安全感+sc.主动性};
+        const langSorted=Object.entries(langMap).sort((a,b)=>b[1]-a[1]);
+        const primaryLang=langSorted[0][0],secondaryLang=langSorted[1][0];
+        const langDesc={'肯定的言辞':`你最在意${partnerWord}对你的言语肯定和鼓励。一句真诚的"我爱你"或"你做得很好"对你来说意义非凡。`,'精心的时刻':`你重视与${partnerWord}共度的高质量时光。不在于做什么，而在于全心全意的陪伴和专注。`,'接受礼物':`你通过礼物感受爱意，不是物质主义，而是礼物背后的用心和记挂。`,'服务的行动':`你通过实际行动感受爱。${partnerWord}帮你做的一件小事，比千言万语更能打动你。`,'身体的接触':`牵手、拥抱、依偎对你来说是爱的最直接表达。肢体接触让你感到被爱和安全。`};
+        $('loveLangContent').innerHTML=`<p>你的主要恋爱语言是 <strong style="color:var(--accent2)">「${primaryLang}」</strong>，次要语言是 <strong>「${secondaryLang}」</strong>。</p><p style="margin-top:10px">${langDesc[primaryLang]}</p><div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">${langSorted.map(([k,v])=>`<span style="display:inline-block;padding:6px 12px;border-radius:8px;font-size:12px;background:rgba(124,110,240,${0.06+v/400});border:1px solid rgba(124,110,240,${0.1+v/400});color:var(--text2)">${k} (${v})</span>`).join('')}</div>`;
+
+        const conflictStyle=sc.共情力>=70&&sc.包容度>=70?'和谐型':sc.责任感>=70&&sc.共情力>=60?'理性协商型':sc.主动性>=70&&sc.包容度<60?'直面冲突型':sc.包容度>=70&&sc.主动性<50?'回避退让型':'情绪波动型';
+        const conflictDesc={和谐型:'你倾向于用共情和包容化解矛盾，善于站在对方角度思考。优点是关系氛围好，注意别压抑自己的真实需求。',理性协商型:'你善于用理性和责任感处理冲突，会主动寻找双方都能接受的方案。是最成熟的冲突处理方式。',直面冲突型:'你倾向于直接面对问题，不怕表达不满。优点是问题不积压，注意方式方法别伤害对方。',回避退让型:'你倾向于回避冲突或先退让。短期内能维持和平，但长期可能积累不满。建议适当表达立场。',情绪波动型:'你在冲突中容易被情绪主导。建议在情绪激动时先暂停，冷静后再沟通效果更好。'};
+        $('conflictContent').innerHTML=`<p>你的冲突处理风格：<strong style="color:var(--accent2)">「${conflictStyle}」</strong></p><p style="margin-top:10px">${conflictDesc[conflictStyle]}</p>`;
+
+        const sAdv=statusAdvice(st, sc, mx, mn);
+        $('statusAdviceContent').innerHTML=sAdv.map(t=>`<div class="strength-item"><span class="strength-dot green"></span><span>${t}</span></div>`).join('');
+
+        const lv=avg>=80?'极佳':avg>=65?'良好':avg>=50?'中等':'需要关注';
+        const monthPeak=['春夏之交和秋季','夏季和冬季','春季和秋季','秋冬之际'][avg%4];
+        const fortuneExtra=isSingle?`你的「${mx}」特质是最吸引人的闪光点，在社交场合自然展现就好。`:isCrush?`你的「${mx}」特质会帮助暧昧升温，建议适时表达心意，不要让暧昧无限期拖延。`:`你的「${mx}」特质会在关键时刻发挥作用，和${partnerWord}一起把握美好时光。`;
+        $('fortuneContent').innerHTML=`<p>综合恋爱指数 <strong>${avg}</strong> 分，整体运势 <strong>${lv}</strong>。最强维度「${mx}」（${sc[mx]} 分），最需关注「${mn}」（${sc[mn]} 分）。</p><p style="margin-top:12px">${isSingle?'今年脱单黄金期在'+monthPeak+'，建议多参加社交活动，勇敢表达感受。':isCrush?'今年暧昧转正的黄金期在'+monthPeak+'，把握机会勇敢表白。':'今年恋爱黄金期在'+monthPeak+'，建议多参加社交活动，增进感情。'}</p><p style="margin-top:8px">${fortuneExtra}</p>`;
+
+        const mo=['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+        const base2=(sc.共情力+sc.包容度+sc.安全感+sc.责任感+sc.主动性)/5;
+        const cm2=new Date().getMonth(),seed2=+uInfo.year+ +uInfo.month*31+ +uInfo.day;
+        const monthData=[];
+        for(let i=0;i<12;i++){const m=(cm2+i)%12;const n=Math.sin(seed2*0.1+m*0.7)*15+Math.cos(seed2*0.05+m*1.3)*10;const s2=Math.sin((m+1)/12*Math.PI*2)*8;const ms=Math.max(30,Math.min(98,Math.round(base2+n+s2)));const ml=ms>=80?'💛 旺':ms>=65?'💚 佳':ms>=50?'💙 平':'💜 稳';const tip=ms>=80?'桃花旺盛，把握机会':ms>=65?'感情升温，主动出击':ms>=50?'平稳发展，注重沟通':'调整心态，修炼自我';monthData.push({month:mo[m],score:ms,level:ml,tip:tip})}
+        $('monthlyTableWrap').innerHTML=`<table class="data-table"><thead><tr><th>月份</th><th>运势分</th><th>评级</th><th>建议</th></tr></thead><tbody>${monthData.map(m=>`<tr><td><strong>${m.month}</strong></td><td><span class="score-badge ${m.score>=70?'high':m.score>=50?'mid':'low'}">${m.score}</span></td><td>${m.level}</td><td style="font-size:12px">${m.tip}</td></tr>`).join('')}</tbody></table>`;
+
+        const bestNames=tp.bestMatch||matchResults.slice(1,4).map(r=>r.type.name);
+        const avoidNames=tp.avoid||matchResults.slice(-2).map(r=>r.type.name);
+        $('matchCards').innerHTML=`<div class="match-card best"><div class="match-card-tag">✦ BEST MATCH</div><div class="match-card-list">${bestNames.join('<br>')}</div></div><div class="match-card avoid"><div class="match-card-tag">✧ CAUTION</div><div class="match-card-list">${avoidNames.join('<br>')}</div></div>`;
+
+        const topMatches=matchResults.slice(0,3);
+        $('compatTableWrap').innerHTML=`<table class="data-table"><thead><tr><th>维度</th><th>你的分数</th>${topMatches.map(r=>`<th>${r.type.emoji||'💫'} ${r.type.name}<br><small style="opacity:0.6">匹配度${Math.round(r.score*100)}%</small></th>`).join('')}</tr></thead><tbody>${DIMS.map(d=>`<tr><td><strong>${d}</strong></td><td><span class="score-badge ${sc[d]>=70?'high':sc[d]>=50?'mid':'low'}">${sc[d]}</span></td>${topMatches.map(r=>`<td>${r.type.threshold[d]||60}</td>`).join('')}</tr>`).join('')}<tr style="border-top:2px solid rgba(124,110,240,0.2)"><td><strong>综合匹配度</strong></td><td>—</td>${topMatches.map(r=>`<td><span class="score-badge high">${Math.round(r.score*100)}%</span></td>`).join('')}</tr></tbody></table>`;
+
+        const doList=[mx==='共情力'?`多用"我理解你的感受"开头，展现你的共情天赋`:`每周至少一次主动询问${partnerWord}的情绪状态`,mx==='包容度'?`在分歧时先说"我们"而不是"你和我"`:`记录${partnerWord}让你感恩的小事，培养包容心态`,mx==='安全感'?`每天一句"我在"胜过千言万语`:`定期和${partnerWord}确认彼此的感受和需求`,mx==='责任感'?`每月和${partnerWord}一起制定一个小目标`:`答应的事情立即记录，确保兑现`,mx==='主动性'?`每周策划一个小惊喜或特别约会`:`在社交场合主动介绍你的${partnerWord}`];
+        const doExtra=['保持自己的兴趣爱好和社交圈',isSingle?'主动参加社交活动，扩大遇见对的人的圈子':`定期和${partnerWord}进行深度对话（不只是日常琐事）`,isCrush?'勇敢表达好感，不要让暧昧无限期拖下去':'在伴侣面前展现真实的自己','学会用"我感觉..."而不是"你总是..."来表达',isSingle?'提升自我魅力，自信是最吸引人的特质':'重要纪念日提前准备，仪式感很重要'];
+        $('actionChecklist').innerHTML=`<div class="strength-list">${[...doList,...doExtra].map(t=>`<div class="strength-item"><span class="strength-dot green"></span><span>${t}</span></div>`).join('')}</div>`;
+
+        const dontList=[mn==='共情力'?`避免在${partnerWord}情绪低落时讲道理或忽视感受`:`不要忽略${partnerWord}的非语言暗示`,mn==='包容度'?`避免翻旧账或冷战超过24小时`:`不要试图改变${partnerWord}的核心性格`,mn==='安全感'?`避免频繁查看${partnerWord}手机或社交媒体`:`不要用"考验"来测试${partnerWord}的忠诚`,mn==='责任感'?`避免轻易承诺做不到的事情`:`不要把${partnerWord}的付出视为理所当然`,mn==='主动性'?`避免所有事情都等${partnerWord}先开口`:`不要在感情中"隐身"太久`];
+        const dontExtra=[isSingle?'不要因为寂寞而将就，宁缺毋滥':`不要在公开场合批评或贬低${partnerWord}`,'不要用沉默代替沟通',isSingle?'不要急于确定关系，给彼此了解的时间':`不要拿${partnerWord}和前任或其他人比较`,'不要在吵架时提分手（除非真的想清楚了）',isCrush?'不要过度解读对方的每一个小动作':`不要忽视${partnerWord}的求助信号`];
+        $('avoidChecklist').innerHTML=`<div class="strength-list">${[...dontList,...dontExtra].map(t=>`<div class="strength-item"><span class="strength-dot red"></span><span>${t}</span></div>`).join('')}</div>`;
+
+        $('adviceContent').textContent=tp.advice;
+        $('reportFooterDate').textContent='生成时间：'+new Date().toLocaleString('zh-CN');
+
+        renderKey();
+        showPage(rp);
+    }
+
+    function destroyChart(c){
+        if(c&&typeof c.destroy==='function'){try{c.destroy()}catch(e){}}
+    }
+
+    function renderRadar(sc,ds){
+        try{
+        destroyChart(radarC);radarC=null;
+        if(typeof Chart==='undefined')return;
+        const ctx=$('radarChart').getContext('2d');
+        radarC=new Chart(ctx,{type:'radar',data:{labels:ds,datasets:[{data:ds.map(d=>sc[d]),fill:true,backgroundColor:'rgba(124,110,240,0.15)',borderColor:'rgba(124,110,240,0.7)',borderWidth:2,pointBackgroundColor:'#7c6ef0',pointRadius:4,pointHoverRadius:6}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{r:{beginAtZero:true,max:100,ticks:{stepSize:20,font:{size:10},color:'rgba(255,255,255,0.25)',backdropColor:'transparent'},grid:{color:'rgba(255,255,255,0.05)'},angleLines:{color:'rgba(255,255,255,0.05)'},pointLabels:{font:{size:12,weight:'600'},color:'rgba(255,255,255,0.6)'}}}}});
+        }catch(e){console.warn('[Chart] 雷达图渲染失败:',e)}
+    }
+
+    function renderTrend(sc){
+        try{
+        destroyChart(trendC);trendC=null;
+        if(typeof Chart==='undefined')return;
+        const ctx=$('trendChart').getContext('2d');
+        const mo=['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+        const cm=new Date().getMonth(),base=(sc.共情力+sc.包容度+sc.安全感+sc.责任感+sc.主动性)/5;
+        const seed=+uInfo.year+ +uInfo.month*31+ +uInfo.day;
+        const lb=[],da=[];
+        for(let i=0;i<12;i++){const m=(cm+i)%12;lb.push(mo[m]);const n=Math.sin(seed*0.1+m*0.7)*15+Math.cos(seed*0.05+m*1.3)*10;const s=Math.sin((m+1)/12*Math.PI*2)*8;da.push(Math.max(30,Math.min(98,Math.round(base+n+s))))}
+        trendC=new Chart(ctx,{type:'line',data:{labels:lb,datasets:[{data:da,fill:true,backgroundColor:'rgba(124,110,240,0.08)',borderColor:'rgba(124,110,240,0.75)',borderWidth:2.5,tension:0.4,pointBackgroundColor:'#7c6ef0',pointRadius:3,pointHoverRadius:6}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{min:20,max:100,ticks:{font:{size:10},color:'rgba(255,255,255,0.25)'},grid:{color:'rgba(255,255,255,0.04)'}},x:{ticks:{font:{size:10},color:'rgba(255,255,255,0.25)'},grid:{color:'rgba(255,255,255,0.03)'}}}}});
+        }catch(e){console.warn('[Chart] 趋势图渲染失败:',e)}
+    }
+
+    /* ===== 重新/保存 ===== */
+    $('restartBtn').onclick=()=>{curIdx=0;selQ=[];ans=[];destroyChart(radarC);radarC=null;destroyChart(trendC);trendC=null;renderTestHistory();showPage(hp)};
+    $('saveBtn').onclick=()=>window.print();
+
+    /* ===== 分享功能 ===== */
+    function showToast(msg){
+        const t=$('shareToast');t.textContent=msg;t.classList.add('show');
+        setTimeout(()=>t.classList.remove('show'),2500);
+    }
+
+    $('shareImgBtn').onclick=async()=>{
+        const overlay=$('shareOverlay');overlay.classList.add('active');
+        $('shareOverlayText').textContent='正在生成图片…';
+        try{
+            const el=$('resultPage');
+            // 临时展开所有折叠面板
+            const accordions=el.querySelectorAll('.accordion-item:not(.open)');
+            accordions.forEach(a=>a.classList.add('temp-open'));
+            const canvas=await html2canvas(el,{
+                backgroundColor:'#0a0a1a',
+                scale:2,
+                useCORS:true,
+                logging:false
+            });
+            accordions.forEach(a=>a.classList.remove('temp-open'));
+            const link=document.createElement('a');
+            link.download='恋爱测评报告_'+new Date().toISOString().slice(0,10)+'.png';
+            link.href=canvas.toDataURL('image/png');
+            link.click();
+            showToast('✅ 图片已保存');
+        }catch(e){
+            showToast('❌ 生成失败，请重试');
+        }
+        overlay.classList.remove('active');
+    };
+
+    // 保存页面链接：分享当前测评结果
+    $('savePageLinkBtn').onclick=()=>{
+        const rawScores=calcScores();
+        const sc=smoothScores(rawScores,uInfo.status);
+        const matchResults=matchType(sc,uInfo.status);
+        const tp=matchResults[0].type;
+        const data={t:tp.id,s:DIMS.map(d=>sc[d]),g:uInfo.gender,st:uInfo.status,y:uInfo.year,m:uInfo.month,d:uInfo.day};
+        const hash=btoa(JSON.stringify(data)).replace(/=+$/,'');
+        const url=location.href.split('#')[0]+'#r='+hash;
+        navigator.clipboard.writeText(url).then(
+            ()=>showToast('✅ 链接已复制'),
+            ()=>{
+                const ta=document.createElement('textarea');
+                ta.value=url;document.body.appendChild(ta);
+                ta.select();document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast('✅ 链接已复制');
+            }
+        );
+    };
+
+    // 页面加载时检查分享链接
+    (function checkShareHash(){
+        const h=location.hash;
+        if(!h||!h.startsWith('#r='))return;
+        try{
+            let b64=h.slice(3);while(b64.length%4)b64+='=';
+            const data=JSON.parse(atob(b64));
+            if(data.t&&data.s&&data.g){
+                $('yearSelect').value=data.y;$('monthSelect').value=data.m;$('daySelect').value=data.d;
+                updDays();$('daySelect').value=data.d;
+                const gRadio=document.querySelector('input[name="gender"][value="'+data.g+'"]');
+                if(gRadio)gRadio.checked=true;
+                const stRadio=document.querySelector('input[name="status"][value="'+data.st+'"]');
+                if(stRadio)stRadio.checked=true;
+                chk();
+                showToast('已加载分享的测评数据，点击开始测评');
+            }
+        }catch(e){}
+    })();
+
+    /* ===== 匹配密钥编解码 ===== */
+    function encodeKey(scores, type, gender, status, name){
+        // 编码：基础(14位) + |name(可选) → base64
+        const gMap={男:1,女:2,其他:3};
+        const sMap={单身:1,恋爱中:2,暧昧中:3};
+        const tid=type.id||1;
+        const sv=DIMS.map(d=>String(Math.round(scores[d])).padStart(2,'0')).join('');
+        let raw=sv+String(tid).padStart(2,'0')+(gMap[gender]||3)+(sMap[status]||1);
+        if(name)raw+='|'+name;
+        return 'LK'+btoa(unescape(encodeURIComponent(raw))).replace(/=+$/,'');
+    }
+    function decodeKey(key){
+        try{
+            let k=key.trim();
+            if(!k.startsWith('LK'))return null;
+            let b64=k.slice(2);
+            while(b64.length%4)b64+='=';
+            const raw=decodeURIComponent(escape(atob(b64)));
+            if(raw.length<13)return null;
+            // 分离基础数据和姓名
+            let baseRaw=raw, name='';
+            const pipeIdx=raw.indexOf('|');
+            if(pipeIdx>=14){name=raw.substring(pipeIdx+1);baseRaw=raw.substring(0,pipeIdx);}
+            const scores={};
+            let valid=true;
+            DIMS.forEach((d,i)=>{
+                const v=parseInt(baseRaw.substring(i*2,i*2+2));
+                if(isNaN(v)||v<0||v>100)valid=false;
+                scores[d]=v;
+            });
+            if(!valid)return null;
+            const tid=parseInt(baseRaw.substring(10,12));
+            if(isNaN(tid)||tid<1||tid>16)return null;
+            const gCode=parseInt(baseRaw.substring(12,13));
+            const gMap={1:'男',2:'女',3:'其他'};
+            const sCode=baseRaw.length>=14?parseInt(baseRaw.substring(13,14)):null;
+            const sMap={1:'单身',2:'恋爱中',3:'暧昧中'};
+            const type=LOVE_TYPES.find(t=>t.id===tid);
+            return {s:scores, t:type?type.name:'未知类型', g:gMap[gCode]||'其他', tid,
+                    status:sCode?sMap[sCode]||null:null, name:name||''};
+        }catch(e){return null}
+    }
+
+    /* ===== 情侣匹配算法 ===== */
+    function coupleMatch(myScores, myType, taScores, taType){
+        const dims=DIMS;
+        const taName=typeof taType==='object'?taType.name:(taType||'');
+        const taTypeObj=LOVE_TYPES.find(t=>t.name===taName);
+
+        // ══════════════════════════════════════════════════════════════
+        // 核心判定：查 bestMatch / avoid 列表
+        // 这是决定性因素——类型不合，维度再像也没用
+        // ══════════════════════════════════════════════════════════════
+        const myBest=(myType.bestMatch||[]);
+        const myAvoid=(myType.avoid||[]);
+        const taBest=taTypeObj?(taTypeObj.bestMatch||[]):[];
+        const taAvoid=taTypeObj?(taTypeObj.avoid||[]):[];
+
+        let typeVerdict; // 'best' | 'avoid' | 'neutral'
+        let affinityBase; // 基础分
+        let affinityTag;
+
+        if(myBest.includes(taName)){
+            typeVerdict='best';
+            affinityBase=85;
+            affinityTag='天选之人';
+        } else if(myAvoid.includes(taName)){
+            typeVerdict='avoid';
+            affinityBase=15;
+            affinityTag='性格冲突';
+        } else if(taAvoid.includes(myType.name)){
+            typeVerdict='avoid';
+            affinityBase=20;
+            affinityTag='性格冲突';
+        } else if(taBest.includes(myType.name)){
+            typeVerdict='best';
+            affinityBase=80;
+            affinityTag='默契加分';
+        } else {
+            typeVerdict='neutral';
+            affinityBase=50;
+            affinityTag='中性配对';
+        }
+
+        // ══════════════════════════════════════════════════════════════
+        // 维度分析（用于显示对比图和生成评语，但对总分的影响因类型而异）
+        // ══════════════════════════════════════════════════════════════
+        const dimCompare=dims.map(d=>{
+            const diff=myScores[d]-taScores[d];
+            const tag=diff>15?'你更强':diff<-15?'TA更强':'持平';
+            return {dim:d, my:myScores[d], ta:taScores[d], diff, tag};
+        });
+
+        // 维度差异总分（0-100，差异越小分越高）
+        const totalDimDiff=dims.reduce((s,d)=>s+Math.abs(myScores[d]-taScores[d]),0);
+        const dimSimilarity=Math.max(0,100-totalDimDiff*0.6);
+
+        // ══════════════════════════════════════════════════════════════
+        // 最终得分：类型亲和度是决定性因素
+        // ══════════════════════════════════════════════════════════════
+        let total;
+        if(typeVerdict==='best'){
+            // ★ bestMatch：基础分 75-93，维度相似度微调 ±5
+            const dimBonus=Math.round((dimSimilarity-50)*0.1); // -5 ~ +5
+            total=affinityBase+dimBonus+Math.round(Math.random()*5);
+        } else if(typeVerdict==='avoid'){
+            // ★ avoid：基础分 12-33，维度相似度微调 ±5（但上限封死）
+            const dimBonus=Math.round((dimSimilarity-50)*0.1);
+            total=affinityBase+dimBonus+Math.round(Math.random()*5);
+        } else {
+            // 中性类型：维度差异起主要作用
+            total=affinityBase+Math.round((dimSimilarity-50)*0.3)+Math.round(Math.random()*8-4);
+        }
+
+        const clamped=Math.max(10,Math.min(97,total));
+
+        // ══════════════════════════════════════════════════════════════
+        // 匹配评语
+        // ══════════════════════════════════════════════════════════════
+        let level,comment;
+        if(clamped>=75){
+            level='天作之合 ✨';
+            comment=`你们的恋爱人格「${myType.name}」×「${taName}」是公认的黄金组合！彼此的核心恋爱需求刚好是对方最擅长给予的，在一起会感到轻松、被理解和充满安全感。`;
+        } else if(clamped>=55){
+            level='高度契合 💫';
+            comment=`「${myType.name}」和「${taName}」有不错的匹配基础。你们在关键维度上互补，小差异反而能让关系更有趣。`;
+        } else if(clamped>=40){
+            level='需要经营 💪';
+            comment=`「${myType.name}」和「${taName}」有一定匹配空间，但某些维度存在分歧。需要双方更多耐心来磨合。`;
+        } else if(clamped>=25){
+            level='不太匹配 ⚠️';
+            // 找差距最大的维度
+            const worst=dimCompare.reduce((a,b)=>Math.abs(a.diff)>Math.abs(b.diff)?a:b);
+            const dimDesc=worst.dim==='共情力'?'情绪感知和回应':worst.dim==='包容度'?'包容和接纳':worst.dim==='安全感'?'信任感和确定性':worst.dim==='责任感'?'承诺和担当':'主动表达和热情';
+            comment=`你们两个人不太匹配。「${myType.name}」在恋爱中最需要伴侣提供「${worst.dim}」方面的${dimDesc}，但「${taName}」在这一维度上只有${taScores[worst.dim]}分，很难满足你的核心需求。你们的恋爱底层诉求差异较大。`;
+        } else {
+            level='基本不合 ❌';
+            const worst=dimCompare.reduce((a,b)=>Math.abs(a.diff)>Math.abs(b.diff)?a:b);
+            const dimDesc=worst.dim==='共情力'?'情绪回应':worst.dim==='包容度'?'包容接纳':worst.dim==='安全感'?'安全感':worst.dim==='责任感'?'责任感':'主动性';
+            comment=`你们两个人不合适。你是「${myType.name}」，最需要伴侣在「${worst.dim}」上给予足够的${dimDesc}；但TA是「${taName}」，在「${worst.dim}」上只有${taScores[worst.dim]}分。你最需要的，恰恰是TA最弱的。核心需求完全错位。`;
+        }
+
+        // ══════════════════════════════════════════════════════════════
+        // 建议
+        // ══════════════════════════════════════════════════════════════
+        const tips=[];
+        if(clamped<40){
+            // 不匹配：列出冲突维度
+            dimCompare.forEach(d=>{
+                if(Math.abs(d.diff)>18){
+                    tips.push(`「${d.dim}」维度差距${Math.abs(d.diff)}分 — ${d.my>d.ta?'你需要的TA给不了':'TA需要的你给不了'}`);
+                }
+            });
+            if(tips.length===0)tips.push('你们的整体恋爱画像差异较大，核心诉求不太一致');
+        } else {
+            // 匹配：给出正向建议
+            dimCompare.forEach(d=>{
+                if(Math.abs(d.diff)>20){
+                    if(d.my>d.ta)tips.push(`你在「${d.dim}」上比TA强${Math.abs(d.diff)}分，${d.dim==='共情力'?'多给TA一些情绪回应的空间':d.dim==='包容度'?'对TA多一些耐心和包容':d.dim==='安全感'?'给TA更多确定感和安全感':d.dim==='责任感'?'用行动带动TA的责任意识':'用你的主动性带动TA一起参与'}`);
+                    else tips.push(`TA在「${d.dim}」上比你强${Math.abs(d.diff)}分，${d.dim==='共情力'?'多向TA学习情绪感知':d.dim==='包容度'?'TA的包容值得你珍惜':d.dim==='安全感'?'向TA学习如何建立信任':d.dim==='责任感'?'和TA一起规划未来':'让TA的热情带动你'}`);
+                }
+            });
+            if(tips.length===0)tips.push('你们的维度非常均衡，是少见的同频情侣！继续保持深度沟通。');
+        }
+
+        return {score:clamped,level,comment,dimCompare,tips,
+            coreFit:Math.round(Math.max(0,100-Math.abs((myScores.安全感+myScores.责任感)/2-(taScores.安全感+taScores.责任感)/2)*2)),
+            activeFit:Math.round(Math.max(0,100-Math.abs(myScores.主动性-taScores.主动性)*1.8)),
+            affinityTag};
+    }
+
+    /* ===== 渲染密钥 ===== */
+    function renderKey(){
+        const rawScores=calcScores();
+        const sc=smoothScores(rawScores, uInfo.status);
+        const matchResults=matchType(sc, uInfo.status);
+        const tp=matchResults[0].type;
+        const key=encodeKey(sc, tp, uInfo.gender, uInfo.status, uInfo.name);
+        $('myKey').value=key;
+    }
+
+    $('copyKeyBtn').onclick=()=>{
+        const inp=$('myKey');
+        inp.select();
+        navigator.clipboard.writeText(inp.value).then(()=>{
+            $('copyKeyBtn').textContent='✅ 已复制！';
+            setTimeout(()=>$('copyKeyBtn').textContent='📋 复制密钥',2000);
+        }).catch(()=>{document.execCommand('copy');$('copyKeyBtn').textContent='✅ 已复制！';setTimeout(()=>$('copyKeyBtn').textContent='📋 复制密钥',2000)});
+    };
+
+    /* ===== 密钥实时校验 ===== */
+    const kvEl=$('keyValidation');
+    $('partnerKey').addEventListener('input',function(){
+        const v=this.value.trim();
+        if(!v){kvEl.textContent='';return;}
+        if(!v.startsWith('LK')){kvEl.textContent='⚠️ 密钥格式不对，应以LK开头';kvEl.style.color='#f87171';return;}
+        const decoded=decodeKey(v);
+        if(!decoded){kvEl.textContent='⚠️ 密钥不完整或已损坏，请检查是否复制完整';kvEl.style.color='#f87171';return;}
+        if(v===$('myKey').value.trim()){kvEl.textContent='😅 这是你自己的密钥哦';kvEl.style.color='#f59e0b';return;}
+        kvEl.textContent=`✅ 已识别：${decoded.name?decoded.name+' · ':''}${decoded.g}生 · ${decoded.t}`+(decoded.status?' · '+decoded.status:'');
+        kvEl.style.color='#38d9c6';
+    });
+
+    /* ===== 清除匹配结果 ===== */
+    $('clearMatchBtn').onclick=function(){
+        $('matchResultSection').style.display='none';
+        $('matchResultContent').innerHTML='';
+        $('partnerKey').value='';
+        kvEl.textContent='';
+        this.style.display='none';
+        $('matchBtn').style.display='';
+    };
+
+    /* ===== 测评历史 (localStorage 持久化) ===== */
+    var TEST_HISTORY_KEY = 'love_test_history';
+
+    function getTestHistory() {
+        try {
+            var raw = Store.get(TEST_HISTORY_KEY);
+            if (!raw) return [];
+            var data = JSON.parse(raw);
+            return Array.isArray(data) ? data : [];
+        } catch (e) { return []; }
+    }
+
+    function saveTestHistory(arr) {
+        try { Store.set(TEST_HISTORY_KEY, JSON.stringify(arr)); } catch (e) { console.warn('[历史] 保存失败:', e); }
+    }
+
+    function addTestResult(record) {
+        try {
+            var h = getTestHistory();
+            h.unshift(record);
+            if (h.length > 50) h.length = 50;
+            saveTestHistory(h);
+        } catch (e) {}
+        renderTestHistory();
+    }
+
+    function deleteTestResult(idx) {
+        var h = getTestHistory();
+        h.splice(idx, 1);
+        saveTestHistory(h);
+        renderTestHistory();
+    }
+
+    function renderTestHistory() {
+        var h = getTestHistory();
+        var section = document.getElementById('testHistorySection');
+        var list = document.getElementById('testHistoryList');
+        if (!section || !list) return;
+        if (h.length === 0) { section.style.display = 'none'; return; }
+        section.style.display = 'block';
+        var html = '';
+        for (var i = 0; i < h.length; i++) {
+            var r = h[i];
+            var scoreCls = r.avg >= 75 ? 'high' : r.avg >= 50 ? 'mid' : 'low';
+            var scoreColor = scoreCls === 'high' ? '#38d9c6' : scoreCls === 'mid' ? '#f59e0b' : '#f87171';
+            var dateStr = r.time ? new Date(r.time).toLocaleDateString('zh-CN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+            var statusBg = r.status === '恋爱中' ? 'rgba(236,72,153,0.12)' : r.status === '暧昧中' ? 'rgba(245,158,11,0.12)' : 'rgba(56,217,198,0.12)';
+            var statusColor = r.status === '恋爱中' ? '#ec4899' : r.status === '暧昧中' ? '#f59e0b' : '#38d9c6';
+            html += '<div class="history-card" onclick="loadTestResult(' + i + ')">'
+                + '<div class="history-emoji">' + (r.emoji || '💫') + '</div>'
+                + '<div class="history-info">'
+                + '<div class="history-name">' + (r.typeName || '未知类型')
+                + '<span class="history-badge" style="background:' + statusBg + ';color:' + statusColor + '">' + (r.status || '') + '</span>'
+                + '</div>'
+                + '<div class="history-meta">'
+                + '<span>' + (r.name ? r.name + ' · ' : '') + (r.gender || '') + '</span>'
+                + '<span>·</span>'
+                + '<span>' + dateStr + '</span>'
+                + '</div></div>'
+                + '<div class="history-score ' + scoreCls + '" style="color:' + scoreColor + '">' + (r.avg || '-') + '</div>'
+                + '<button class="history-delete" onclick="event.stopPropagation();deleteTestResult(' + i + ')" title="删除">✕</button>'
+                + '</div>';
+        }
+        list.innerHTML = html;
+    }
+
+    window.loadTestResult = function (idx) {
+        var h = getTestHistory();
+        var r = h[idx];
+        if (!r || !r.scores) return;
+        uInfo = { name: r.name || '', gender: r.gender || '其他', year: r.year || '2000', month: r.month || '1', day: r.day || '1', status: r.status || '单身' };
+        var sc = {};
+        DIMS.forEach(function (d, i) { sc[d] = r.scores[i] || 50; });
+        renderResultFromScores(sc);
+    };
+
+    // ★ 页面加载时立即渲染测评历史（提前执行，防止后续代码报错导致跳过）
+    renderTestHistory();
+
+    /* ===== 匹配历史 (localStorage) ===== */
+    const HISTORY_KEY='love_match_history';
+    function getHistory(){try{return JSON.parse(Store.get(HISTORY_KEY)||'[]')}catch(e){return[]}}
+    function saveHistory(h){try{Store.set(HISTORY_KEY,JSON.stringify(h))}catch(e){console.warn('[匹配历史] 保存失败:',e)}}
+    function addHistory(record){
+        const h=getHistory();
+        h.unshift(record); // 最新的在前
+        if(h.length>20)h.length=20; // 最多保留20条
+        saveHistory(h);
+        renderHistory();
+    }
+    function renderHistory(){
+        const h=getHistory();
+        const section=$('matchHistorySection');
+        const list=$('matchHistoryList');
+        if(h.length===0){section.style.display='none';return;}
+        section.style.display='block';
+        list.innerHTML=h.map((r,i)=>{
+            const scoreCls=r.score>=75?'high':r.score>=45?'mid':'low';
+            const dateStr=r.time?new Date(r.time).toLocaleDateString('zh-CN'):'';
+            return `<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;${i>0?'border-top:1px solid rgba(255,255,255,0.04)':''}">
+                <div>
+                    <div style="font-size:13px;color:var(--text)">${r.taName?r.taName+' · ':''}${r.taType} · ${r.taGender}</div>
+                    <div style="font-size:11px;color:var(--text3)">${dateStr}</div>
+                </div>
+                <span class="score-badge ${scoreCls}" style="font-size:12px">${r.score}%</span>
+            </div>`;
+        }).join('');
+    }
+    $('clearHistoryBtn').onclick=function(){
+        saveHistory([]);
+        renderHistory();
+    };
+    // 页面加载时渲染历史
+    renderHistory();
+
+    /* ===== 匹配按钮 - 高级加载流程 ===== */
+    const ML_STEPS=[
+        {title:'离线模型初始化',sub:'正在加载五维恋爱评估引擎…'},
+        {title:'维度数据解析',sub:'正在对比共情力 · 包容度 · 安全感 · 责任感 · 主动性…'},
+        {title:'互补性分析',sub:'正在计算维度差异权重与协同效应…'},
+        {title:'三观契合建模',sub:'正在运行状态感知匹配算法…'},
+        {title:'结果生成完毕',sub:'正在渲染专属匹配报告…'}
+    ];
+
+    function showMatchLoading(){
+        const m=$('matchLoadingModal');
+        // 重置步骤
+        for(let i=0;i<5;i++){
+            $('mlStep'+i).className='ml-step';
+            if(i<4)$('mlLine'+i).className='ml-step-line';
+        }
+        $('mlTitle').textContent=ML_STEPS[0].title;
+        $('mlSubtitle').textContent=ML_STEPS[0].sub;
+        m.classList.add('active');
+        return m;
+    }
+
+    function runMatchSteps(callback){
+        const m=showMatchLoading();
+        let step=0;
+        const tick=()=>{
+            if(step>=5){
+                setTimeout(()=>{
+                    m.classList.remove('active');
+                    callback();
+                },400);
+                return;
+            }
+            // 激活当前步骤
+            $('mlStep'+step).className='ml-step active';
+            $('mlTitle').textContent=ML_STEPS[step].title;
+            $('mlSubtitle').textContent=ML_STEPS[step].sub;
+            // 完成上一步
+            if(step>0){
+                $('mlStep'+(step-1)).className='ml-step done';
+                $('mlLine'+(step-1)).className='ml-step-line active';
+            }
+            step++;
+            // 每步间隔不等，模拟真实分析
+            const delays=[600,500,700,550,400];
+            setTimeout(tick, delays[step-1]||500);
+        };
+        tick();
+    }
+
+    $('matchBtn').onclick=()=>{
+        const key=$('partnerKey').value.trim();
+        if(!key){alert('请先粘贴TA的匹配密钥');return}
+        const ta=decodeKey(key);
+        if(!ta){alert('密钥格式错误，请检查是否完整复制');return}
+
+        // 不能和自己匹配
+        if(key===$('myKey').value.trim()){alert('不能和自己匹配哦！请粘贴别人的密钥 😄');return}
+
+        // 性别限制：只允许异性匹配
+        const myG=uInfo.gender;
+        if(myG!=='其他'&&ta.g!=='其他'&&myG===ta.g){
+            alert(`你和TA都是${myG}生，目前仅支持异性匹配 💕`);return;
+        }
+
+        // 启动高级加载流程
+        runMatchSteps(()=>{
+            const myRawScores=calcScores();
+            const myScores=smoothScores(myRawScores, uInfo.status);
+            const myMatch=matchType(myScores, uInfo.status);
+            const myType=myMatch[0].type;
+
+            const result=coupleMatch(myScores, myType, ta.s, {name:ta.t});
+
+            // 渲染匹配结果
+            $('matchResultSection').style.display='block';
+            $('matchResultHeader').textContent=`💕 你 × ${ta.name?ta.name+'（':''}${ta.g}的${ta.t}${ta.name?'）':''} — 匹配结果`;
+
+            const pctStyle=`--pct:${result.score}`;
+            // 根据分数段用不同颜色和emoji
+            let verdictEmoji,verdictColor,borderColor,glowColor;
+            if(result.score>=82){verdictEmoji='🏆';verdictColor='var(--accent3)';borderColor='rgba(56,217,198,0.3)';glowColor='rgba(56,217,198,0.15)';}
+            else if(result.score>=65){verdictEmoji='✨';verdictColor='var(--accent2)';borderColor='rgba(167,139,250,0.3)';glowColor='rgba(167,139,250,0.12)';}
+            else if(result.score>=48){verdictEmoji='💪';verdictColor='#f59e0b';borderColor='rgba(245,158,11,0.3)';glowColor='rgba(245,158,11,0.12)';}
+            else if(result.score>=30){verdictEmoji='⚠️';verdictColor='#fb923c';borderColor='rgba(251,146,60,0.3)';glowColor='rgba(251,146,60,0.12)';}
+            else{verdictEmoji='❌';verdictColor='#f87171';borderColor='rgba(248,113,113,0.3)';glowColor='rgba(248,113,113,0.12)';}
+
+            // 不匹配时的冲突维度高亮
+            const conflictDims=result.dimCompare.filter(d=>Math.abs(d.diff)>25);
+            const dimCompareHTML=result.dimCompare.map(d=>{
+                const isConflict=Math.abs(d.diff)>25;
+                const rowStyle=isConflict?`background:rgba(248,113,113,0.04);border-radius:8px;`:'';
+                const diffBadge=isConflict?`<span style="font-size:10px;padding:2px 6px;border-radius:4px;background:rgba(248,113,113,0.15);color:#f87171;margin-left:4px">差距${Math.abs(d.diff)}</span>`:'';
+                return `<div class="match-dim-row" style="${rowStyle}">
+                    <span class="match-dim-name">${d.dim}${diffBadge}</span>
+                    <span class="match-dim-val you">${d.my}</span>
+                    <div class="match-dim-bars">
+                        <div class="match-dim-bar you"><div class="fill" style="width:${d.my}%"></div></div>
+                        <div class="match-dim-bar ta"><div class="fill" style="width:${d.ta}%"></div></div>
+                    </div>
+                    <span class="match-dim-val ta">${d.ta}</span>
+                </div>`;
+            }).join('');
+
+            $('matchResultContent').innerHTML=`
+                <div style="text-align:center;margin-bottom:8px">
+                    <span style="font-size:13px;color:var(--text3);letter-spacing:2px">离线模型匹配报告 · ${result.affinityTag}</span>
+                </div>
+
+                <div class="match-score-circle" style="${pctStyle}">
+                    <div class="match-score-inner">
+                        <div class="match-score-pct" style="color:${verdictColor}">${result.score}%</div>
+                        <div class="match-score-label">${result.level.split(' ')[0]}</div>
+                    </div>
+                </div>
+
+                <div style="text-align:center;margin-bottom:20px;padding:16px;background:${glowColor};border:1px solid ${borderColor};border-radius:14px">
+                    <span style="font-size:28px">${verdictEmoji}</span>
+                    <p style="font-size:18px;font-weight:800;color:${verdictColor};margin-top:6px">${result.level}</p>
+                    <p style="color:var(--text2);font-size:14px;margin-top:10px;line-height:1.8">${result.comment}</p>
+                </div>
+
+                <div class="match-legend"><span class="leg-you">你（${myType.emoji||'💫'}${myType.name}）</span><span class="leg-ta">TA（${ta.t}）</span></div>
+
+                <div class="match-dim-compare">${dimCompareHTML}</div>
+
+                <div style="margin-top:20px">
+                    <div class="analysis-header" style="border-radius:12px;margin-bottom:12px">🎯 三观契合度 ${result.coreFit}% · 活力匹配度 ${result.activeFit}%</div>
+                    <div class="strength-list">${result.tips.map(t=>{
+                        const isWarn=t.startsWith('⚠️');
+                        const dotColor=isWarn?'red':'green';
+                        return `<div class="strength-item"><span class="strength-dot ${dotColor}"></span><span>${t}</span></div>`;
+                    }).join('')}</div>
+                </div>`;
+
+            // 滚动到结果
+            $('matchResultSection').scrollIntoView({behavior:'smooth',block:'start'});
+
+            // 切换按钮显示
+            $('matchBtn').style.display='none';
+            $('clearMatchBtn').style.display='';
+
+            // 保存匹配历史
+            addHistory({
+                taName: ta.name||'',
+                taType: ta.t,
+                taGender: ta.g,
+                score: result.score,
+                level: result.level,
+                time: Date.now()
+            });
+        });
+    };
+    /* ===== 手风琴交互 ===== */
+    document.querySelectorAll('.accordion-header').forEach(h=>{
+        h.onclick=()=>{
+            const item=h.parentElement;
+            item.classList.toggle('open');
+        };
+    });
+
+    $('startTestBtn').onclick=start;
+    document.querySelector('.wrapper').classList.add('fullscreen');
+    initDate();
+    }catch(e){console.error('[初始化] 部分功能异常:',e)}
+    finally{try{renderTestHistory();renderHistory()}catch(e){console.error('[历史] 渲染失败:',e)}}
+    })();
+    </script>
+</body>
+</html>
